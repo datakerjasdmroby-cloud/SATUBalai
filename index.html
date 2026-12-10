@@ -228,7 +228,12 @@ const db={
  async del(t,id){
   if(IS_PREVIEW){M[t]=M[t].filter(r=>r.id!=id);return}
   if(viaRpc())return edTbl(t)?tulis(t,'del',id,{}):TULIS[t]?TULIS[t][1](id):noAkses();
-  const{error}=await sb.from(t).delete().eq('id',id);if(error)throw error}
+  const{error}=await sb.from(t).delete().eq('id',id);if(error)throw error},
+ async delMany(t,ids){
+  if(!ids.length)return;
+  if(IS_PREVIEW){const s=new Set(ids);M[t]=M[t].filter(r=>!s.has(r.id));return}
+  if(viaRpc()){if(!edTbl(t))noAkses();for(let i=0;i<ids.length;i+=20)await Promise.all(ids.slice(i,i+20).map(id=>tulis(t,'del',id,{})));return}
+  for(let i=0;i<ids.length;i+=200){const{error}=await sb.from(t).delete().in('id',ids.slice(i,i+200));if(error)throw error}}
 };
 
 // ===== TOMBOL SIMPAN / UPLOAD =====
@@ -1917,7 +1922,7 @@ function umRender(){
  const pal=adm?`<div class='bar' style='margin:12px 0 0;gap:6px;justify-content:flex-start'><small>Pilih kode, lalu klik sel pada tabel:</small>${Object.entries(UMK).map(([k,c])=>`<button class='chp${UMB==k?' on':''}' style='background:${c.c};color:${c.t}' title='${esc(c.n)}' onclick="H.umb('${k}')">${c.s}</button>`).join('')}<button class='chp${UMB==''?' on':''}' style='background:#EEEFF6;color:#475069' onclick="H.umb('')">Hapus</button></div>`:'';
  const sm=ps.map((p,i)=>{const o=umHit(p,ym,hk);return`<tr><td>${i+1}</td><td style='text-align:left'>${esc(p.nama)}</td>${UMC.map(([,k])=>`<td${k=='total'?` style='background:#DDF3E4;font-weight:700'`:''}>${o[k]}</td>`).join('')}</tr>`}).join('');
  $('#v').innerHTML=`<style>${UMCSS}</style>${ppTabs('makan')}${umTabs()}
- <div class='card'><div class='bar'><div class='bar' style='margin:0'><input type='month' value='${ym}' onchange='H.ump(this.value)' style='width:auto;margin:0' aria-label='Periode'><span class='chip' style='color:var(--or)'>${hk} hari kerja</span></div><div class='no-print'>${adm?`<button class='btn g' onclick='H.umo()'>Isi otomatis dari presensi</button> <button class='btn g' onclick='H.umv()'>Isi V hari kerja</button> `:''}<button class='btn' onclick='H.umx()'>${I('download')} Unduh Excel</button></div></div>${pal}</div>
+ <div class='card'><div class='bar'><div class='bar' style='margin:0'><input type='month' value='${ym}' onchange='H.ump(this.value)' style='width:auto;margin:0' aria-label='Periode'><span class='chip' style='color:var(--or)'>${hk} hari kerja</span></div><div class='no-print'>${adm?`<button class='btn g' onclick='H.umo()'>Isi otomatis dari presensi</button> <button class='btn g' onclick='H.umv()'>Isi V hari kerja</button> <button class='btn g' style='background:#FDE8EC;color:#a3162f' onclick='H.umh()'>Hapus semua presensi</button> `:''}<button class='btn' onclick='H.umx()'>${I('download')} Unduh Excel</button></div></div>${pal}</div>
  <div class='card'><h3>Rekap Uang Makan Pegawai · ${BLN[+ym.slice(5)-1]} ${ym.slice(0,4)}</h3><div class='umw'><table class='umt${adm?' ed':''}'><thead>${head}</thead><tbody>${rows}</tbody></table></div>
  <div class='lgd'>${Object.values(UMK).map(c=>`<span><i class='dot' style='background:${c.c};border:1px solid ${c.t}'></i><b style='color:${c.t}'>${c.s}</b>&nbsp;${esc(c.n)}</span>`).join('')}<span><i class='dot' style='background:#F6B8C2;border:1px solid #a3162f'></i><b style='color:#a3162f'>Merah</b>&nbsp;Libur nasional</span><span><i class='dot' style='background:#FFCFA8;border:1px solid #a24a14'></i><b style='color:#a24a14'>Oranye</b>&nbsp;Cuti bersama</span><span><i class='dot' style='background:#EEEFF6;border:1px solid #c9cde0'></i>Akhir pekan</span></div>${merah}</div>
  <div class='card'><h3>Ringkasan per pegawai</h3><div class='tw'><table class='ums'><thead><tr><th>No</th><th>Nama</th>${UMC.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${sm||`<tr><td colspan='12' class='em'>Belum ada data</td></tr>`}</tbody></table></div>
@@ -1930,6 +1935,10 @@ const umSet=async(pid,s,k)=>{const e=UMD.find(r=>r.pegawai_id==pid&&r.tanggal==s
  if(e){if(e.kode==k)return;e.kode=k;umRender();await db.upd('uang_makan_harian',e.id,{kode:k})}
  else{const n={pegawai_id:pid,tanggal:s,kode:k};UMD.unshift(n);umRender();const r=await db.add('uang_makan_harian',n);n.id=r.id}};
 H.umc=(pid,s)=>run(async()=>{try{await umSet(pid,s,UMB)}catch(e){await uangMakanKal();throw e}});
+H.umh=()=>run(async()=>{const ym=UMP,ids=new Set(umPeg().map(p=>p.id)),del=UMD.filter(r=>r.tanggal.startsWith(ym)&&ids.has(r.pegawai_id)&&r.id!=null);
+ if(!del.length)return toast('Tidak ada isian presensi pada bulan ini',1);
+ if(!await ask(`Hapus semua isian presensi uang makan bulan ${BLN[+ym.slice(5)-1]} ${ym.slice(0,4)} (${del.length} sel, ${new Set(del.map(r=>r.pegawai_id)).size} pegawai)? Data Absensi dan Lembur tidak ikut terhapus. Tindakan ini tidak bisa dibatalkan.`))return;
+ await db.delMany('uang_makan_harian',del.map(r=>r.id));await uangMakanKal();toast(`${del.length} isian presensi dihapus`)});
 H.umv=()=>run(async()=>{
  const dd=umHari(UMP),mp=new Set(UMD.map(r=>r.pegawai_id+'|'+r.tanggal)),rows=[];
  umPeg().forEach(p=>dd.forEach(x=>{if(!x.off&&x.s<=TODAY&&!mp.has(p.id+'|'+x.s))rows.push({pegawai_id:p.id,tanggal:x.s,kode:'V'})}));
