@@ -125,7 +125,7 @@ const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & 
 const SUPABASE_URL = "https://riyqhbcwauprunwqhkft.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_dnamBMKI6_pmgENqKgprHQ_JAsA811m";
 
-const VERSI='2026-12-13.1';
+const VERSI='2026-12-13.2';
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 window.$=$;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -730,19 +730,17 @@ const startCam=async v=>{if(!navigator.mediaDevices?.getUserMedia)throw new Erro
  PRES.s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false});v.srcObject=PRES.s;await v.play()};
 const faceDet=v=>faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5})).withFaceLandmarks(true).withFaceDescriptor();
 // Deteksi kedipan (liveness): rasio buka-mata (EAR) dari 6 titik tiap mata. Kedipan = EAR turun jauh di bawah rata-rata mata terbuka, lalu pulih.
-const KDP_TUTUP=.72,KDP_BUKA=.85,KDP_MAKS=1500;
+const KDP_TUTUP=.82,KDP_BUKA=.92;
 const earOf=lm=>{const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),e=p=>(d(p[1],p[5])+d(p[2],p[4]))/(2*d(p[0],p[3])||1);return(e(lm.getLeftEye())+e(lm.getRightEye()))/2};
-const kedipBaru=()=>({base:0,n:0,tutup:0});
+const kedipBaru=()=>({h:[],t:0,base:0,fps:0});
+// Kedipan = dalam 1,2 detik terakhir ada sampel EAR yang turun >=18% di bawah nilai mata terbuka (persentil 70 dari 3 detik terakhir), lalu mata kembali terbuka.
+// Satu sampel yang turun sudah cukup, sehingga kamera dengan fps rendah tetap bisa menangkap kedipan cepat.
 const kedipCek=(s,ear,now)=>{
- if(!(ear>0))return false;
- if(!s.base){s.base=ear;s.n=1;return false}
- const buka=ear>s.base*KDP_BUKA;
- if(!s.tutup){
-  if(ear<s.base*KDP_TUTUP&&s.n>=3){s.tutup=now;return false}
-  if(buka){s.base=s.n<6?Math.max(s.base,ear):ear>s.base*1.1?(s.base+ear)/2:s.base*.9+ear*.1;s.n++}
-  return false}
- if(buka){const d=now-s.tutup;s.tutup=0;return d<KDP_MAKS}
- if(now-s.tutup>2500){s.tutup=0;s.n=0;s.base=0}
+ if(!(ear>0))return false;const h=s.h;h.push({t:now,e:ear});while(h.length&&now-h[0].t>3000)h.shift();
+ s.fps=h.filter(x=>now-x.t<=1000).length;if(h.length<5)return false;
+ const o=h.map(x=>x.e).sort((a,b)=>a-b),base=s.base=o[Math.floor(o.length*.7)];
+ if(now-s.t<900)return false;
+ if(ear>=base*KDP_BUKA&&h.some(x=>now-x.t<=1200&&x.e<base*KDP_TUTUP)){s.t=now;h.length=0;return true}
  return false};
 const faceFoto=(v,b)=>{const m=.25,x=Math.max(0,b.x-b.width*m),y=Math.max(0,b.y-b.height*m),w=Math.min(v.videoWidth-x,b.width*(1+2*m)),h=Math.min(v.videoHeight-y,b.height*(1+2*m)),c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(v,x,y,w,h,0,0,96,96);return c.toDataURL('image/jpeg',.8)};
 const zNow=()=>{const t=new Date().toLocaleString('sv-SE',{timeZone:S.set.zona_waktu||'Asia/Makassar'});return{tgl:t.slice(0,10),jam:t.slice(11,16),det:t.slice(11,19)}};
@@ -786,7 +784,7 @@ async function presMesin(){if(!ed('pres:mesin'))return $('#v').innerHTML=presTol
  if(viaRpc()&&me.role!='admin'){const k=await rpc('simpeg_list',{p_token:token,p_tabel:'wajah_kiosk'});wj=Object.fromEntries((k||[]).map(w=>[w.pegawai_id,w]))}
  const ref=os.filter(p=>p.status=='Aktif'&&wj[p.id]&&Array.isArray(wj[p.id].descriptors)).map(p=>({p,d:wj[p.id].descriptors.map(a=>Float32Array.from(a))}));
  $('#v').innerHTML=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:12px"><img src="${LOGO}" alt="" style="height:52px"><div><b style="font-size:18px">${esc(S.set.instansi||'Nama Instansi')}</b><br><small style="letter-spacing:.08em">ABSENSI PEGAWAI</small></div></div><div style="text-align:right"><b id="kzc" style="font-size:34px;line-height:1"></b><br><small id="kzd"></small></div></div>
- <div style="position:relative;max-width:900px;margin:16px auto 0;border-radius:24px;overflow:hidden;background:#1d2433;box-shadow:0 14px 40px rgba(20,30,70,.18);aspect-ratio:4/3"><video id="kzv" playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video><div style="position:absolute;left:50%;top:44%;width:36%;height:52%;transform:translate(-50%,-50%);border:2px dashed rgba(255,255,255,.75);border-radius:22px;pointer-events:none"></div><div id="kzo" style="position:absolute;left:0;right:0;bottom:0;padding:44px 20px 20px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(12,18,34,.88))"><b id="kzt" style="font-size:18px;display:block">Memuat pengenal wajah...</b><small id="kzs" style="color:#d6dcf0">Mohon tunggu, dan izinkan akses kamera</small></div></div>
+ <div style="position:relative;max-width:900px;margin:16px auto 0;border-radius:24px;overflow:hidden;background:#1d2433;box-shadow:0 14px 40px rgba(20,30,70,.18);aspect-ratio:4/3"><video id="kzv" playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video><div style="position:absolute;left:50%;top:44%;width:36%;height:52%;transform:translate(-50%,-50%);border:2px dashed rgba(255,255,255,.75);border-radius:22px;pointer-events:none"></div><div id="kzo" style="position:absolute;left:0;right:0;bottom:0;padding:44px 20px 20px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(12,18,34,.88))"><b id="kzt" style="font-size:18px;display:block">Memuat pengenal wajah...</b><small id="kzs" style="color:#d6dcf0">Mohon tunggu, dan izinkan akses kamera</small><small id="kzk" style="display:block;margin-top:6px;color:#9fb0e6;font-size:11px"></small></div></div>
  <p style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:900px;margin:12px auto"><small>Jam kerja ${jamKerja()} · ${ref.length} dari ${os.filter(p=>p.status=='Aktif').length} pegawai aktif terdaftar wajah</small><small>${S.set.wajib_kedip===false?'':'Kedipkan mata untuk konfirmasi · '}Masuk pertama = absen masuk · pindai lagi setelah ${PULANG_MIN} menit = absen pulang</small></p>
 ${me.role=='admin'?`
  <div class="card" style="max-width:900px;margin:0 auto 14px"><label style="display:flex;gap:10px;align-items:flex-start;margin:0;cursor:pointer"><input type="checkbox" ${S.set.wajib_kedip===false?'':'checked'} onchange="H.kdpSet(this.checked)" style="width:auto;margin-top:3px"><span><b>Wajib berkedip sebelum absen dicatat</b><br><small>Wajah yang dikenali baru dicatat setelah pegawai berkedip satu kali, sehingga foto yang ditempel ke kamera tidak lolos. Matikan hanya bila kamera perangkat terlalu lambat mendeteksi kedipan.</small></span></label></div>
@@ -807,28 +805,30 @@ ${me.role=='admin'?`
    const jm=String(ex.jam_masuk||'').slice(0,5);if(!jm)return['Data masuk tidak lengkap','Hubungi admin','warn'];
    if(mnt(n.jam)-mnt(jm)>=PULANG_MIN){const d=mnt(n.jam)-mnt(jm);await db.upd('kehadiran_outsourcing',ex.id,{jam_pulang:n.jam,durasi_menit:d,...(jr!=null?{jarak_pulang:jr}:{})});ex.jam_pulang=n.jam;return[`Sampai jumpa, ${p.nama}`,`Absen pulang ${n.jam} · durasi ${Math.floor(d/60)} jam ${d%60} menit`,'ok']}
    return[`${p.nama}`,`Sudah absen masuk ${jm}. Absen pulang bisa dicatat setelah ${PULANG_MIN} menit.`,'warn']};
-  const tungguMsg=()=>say('Silakan arahkan wajah Anda ke kamera',kzSub()),wajib=()=>S.set.wajib_kedip!==false,opts=new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5});
+  const tungguMsg=()=>say('Silakan arahkan wajah Anda ke kamera',kzSub()),wajib=()=>S.set.wajib_kedip!==false,opts=new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5}),optsC=new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.5}),
+   kzInfo=ea=>{const e=$('#kzk');if(e)e.textContent=ea==null?'':`Mata ${ea.toFixed(2)} · normal ${(kd.base||0).toFixed(2)} · ${kd.fps||0} gambar/detik`};
   let idn=null,kd=kedipBaru(),hilang=0;   // idn = wajah yang sudah dikenali dan sedang menunggu kedipan
-  const lepas=()=>{idn=null;kd=kedipBaru()},
+  const lepas=()=>{idn=null;kd=kedipBaru();kzInfo(null)},
    selesai=async(p,lk)=>{last[p.id]=Date.now();const[a,b,w]=await catat(p,lk.d);say(a,b,w);clearTimeout(reset);reset=setTimeout(()=>{reset=null;tungguMsg()},5000);lepas()},
    cooldown=p=>last[p.id]&&Date.now()-last[p.id]<15000;
   const loop=async tok=>{if(PRES.run!==tok||!$('#kzv'))return;const t0=Date.now();PRES.busy=true;
    try{const lk=lokOk();if(!lk.ok){lepas();say('Di luar radius kantor',lk.msg,'warn');return}
-    const perluId=!idn||t0-idn.t>3000,q=faceapi.detectSingleFace(v,opts).withFaceLandmarks(true),r=await(perluId?q.withFaceDescriptor():q);
+    const perluId=!idn||t0-idn.t>8000,q=faceapi.detectSingleFace(v,perluId?opts:optsC).withFaceLandmarks(true),r=await(perluId?q.withFaceDescriptor():q);
     if(!r||r.detection.box.width<v.videoWidth*.18){if(++hilang>=4)lepas();if(!idn&&!reset)tungguMsg();return}
     hilang=0;const bx=r.detection.box,cx=bx.x+bx.width/2;
     if(idn&&Math.abs(cx-idn.cx)>bx.width*.7){lepas()}   // posisi wajah melompat: kenali ulang
     if(!idn||perluId){
      const p=cocok(r.descriptor);if(!p){lepas();say('Wajah tidak dikenali','Pastikan wajah terdaftar dan pencahayaan cukup','warn');return}
      if(idn&&idn.p.id!=p.id)kd=kedipBaru();   // orang berganti
-     const baru=!idn||idn.p.id!=p.id;idn={p,t:t0,cx};
+     const baru=!idn||idn.p.id!=p.id;idn={p,t:t0,cx,s:baru?t0:idn.s};
      if(!cooldown(p)){
       if(!wajib()){await selesai(p,lk);return}
       if(baru){clearTimeout(reset);reset=null;say(`Halo, ${p.nama}`,'Kedipkan mata Anda satu kali untuk mengonfirmasi absen')}}}
     idn.cx=cx;
-    if(wajib()&&!cooldown(idn.p)&&kedipCek(kd,earOf(r.landmarks),Date.now()))await selesai(idn.p,lk)}
+    if(wajib()&&!cooldown(idn.p)){const ea=earOf(r.landmarks),ok=kedipCek(kd,ea,Date.now());kzInfo(ea);
+     if(ok)await selesai(idn.p,lk);else if(Date.now()-idn.s>8000&&!idn.h){idn.h=1;say(`Halo, ${idn.p.nama}`,'Kedipan belum terbaca. Hadapkan wajah lurus ke kamera dan berkedip pelan-pelan')}}}
    catch(e){console.error(e);say('Gagal mencatat absen',errMsg(e),'warn')}
-   finally{PRES.busy=false;if(PRES.run===tok)PRES.t=setTimeout(()=>loop(tok),Math.max(0,(idn?50:250)-(Date.now()-t0)))}};
+   finally{PRES.busy=false;if(PRES.run===tok)PRES.t=setTimeout(()=>loop(tok),Math.max(0,(idn?0:200)-(Date.now()-t0)))}};
   const tok=PRES.run=Symbol();loop(tok)
  }catch(e){console.error(e);say('Kamera atau pengenal wajah tidak dapat dimulai',errMsg(e),'warn')}}
 // ---- Dashboard ----
