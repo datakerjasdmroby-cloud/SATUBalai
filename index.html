@@ -125,7 +125,7 @@ const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & 
 const SUPABASE_URL = "https://riyqhbcwauprunwqhkft.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_dnamBMKI6_pmgENqKgprHQ_JAsA811m";
 
-const VERSI='2026-12-17.2';
+const VERSI='2026-12-17.4';
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 window.$=$;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -394,14 +394,17 @@ async function lemburDocx(L){
  const fs=await zipBaca(b64u(DDKTPL)),te=new TextEncoder(),td=new TextDecoder(),gi=n=>fs.findIndex(f=>f[0]==n),isi=(x,o)=>x.replace(/\{\{(\w+)\}\}/g,(a,k)=>k in o?xesc(o[k]):a),
  SC1='<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/><w:cols w:space="720"/></w:sectPr>',
  di=gi('word/document.xml'),x=td.decode(fs[di][1]),bi=x.indexOf('<w:body>')+8,si=x.lastIndexOf('<w:sectPr'),pre=x.slice(0,bi),inner=x.slice(bi,si),sect=x.slice(si,x.indexOf('</w:body>')),dk=L.dk||[];
- if(!dk.length){fs[di][1]=te.encode(pre+hadirXml(L,'')+SC1+'</w:body></w:document>');return zipTulis(fs)}
- const tpl=inner.match(/<w:tr[ >](?:(?!<w:tr[ >]).)*?\{\{KEG\}\}.*?<\/w:tr>/s)[0];let n=0,did=1000,rels='',rowsx='';
- for(const{r,im}of dk)for(let i=0;i<im.length;i++){const g=await gbrDocx(im[i]);n++;const rid='rIdD'+n,ext=`media/dd${n}.${g.ext}`;let cy=2880000,cx=Math.round(cy*g.w/g.h);if(cx>5724000){cx=5724000;cy=Math.round(cx*g.h/g.w)}
-  fs.push(['word/'+ext,g.bytes]);rels+=`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${ext}"/>`;
-  rowsx+=isi(tpl,{KEG:(r.keterangan||'-')+(im.length>1?` (hlm ${i+1}/${im.length})`:''),TGL:fdd(r.tanggal),RID:rid,CX:cx,CY:cy,DID:++did})}
- const ddk=isi(inner.split(tpl).join(rowsx),{INS:S.set.instansi||'Balai Pengawas Obat dan Makanan di Balikpapan',NAMA:L.p.nama,BULAN:BLN[+L.m.slice(5)-1]}),ri=gi('word/_rels/document.xml.rels');
- fs[di][1]=te.encode(pre+hadirXml(L,SC1)+ddk+sect+'</w:body></w:document>');
- fs[ri][1]=te.encode(td.decode(fs[ri][1]).replace('</Relationships>',rels+'</Relationships>'));
+ const list=L.semua||[L],tpl=(inner.match(/<w:tr[ >](?:(?!<w:tr[ >]).)*?\{\{KEG\}\}.*?<\/w:tr>/s)||[])[0];let n=0,did=1000,rels='',out='',ada=false;
+ for(let q=0;q<list.length;q++){const Li=list[q],dk=Li.dk||[],last=q==list.length-1;
+  if(!dk.length){out+=last?hadirXml(Li,'')+SC1:hadirXml(Li,SC1);continue}
+  ada=true;let rowsx='';
+  for(const{r,im}of dk)for(let i=0;i<im.length;i++){const g=await gbrDocx(im[i]);n++;const rid='rIdD'+n,ext=`media/dd${n}.${g.ext}`;let cy=2880000,cx=Math.round(cy*g.w/g.h);if(cx>5724000){cx=5724000;cy=Math.round(cx*g.h/g.w)}
+   fs.push(['word/'+ext,g.bytes]);rels+=`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${ext}"/>`;
+   rowsx+=isi(tpl,{KEG:(r.keterangan||'-')+(im.length>1?` (hlm ${i+1}/${im.length})`:''),TGL:fdd(r.tanggal),RID:rid,CX:cx,CY:cy,DID:++did})}
+  const ddk=isi(inner.split(tpl).join(rowsx),{INS:S.set.instansi||'Balai Pengawas Obat dan Makanan di Balikpapan',NAMA:Li.p.nama,BULAN:BLN[+Li.m.slice(5)-1]});
+  out+=hadirXml(Li,SC1)+ddk+(last?sect:`<w:p><w:pPr>${sect}</w:pPr></w:p>`)}
+ fs[di][1]=te.encode(pre+out+'</w:body></w:document>');
+ if(ada){const ri=gi('word/_rels/document.xml.rels');fs[ri][1]=te.encode(td.decode(fs[ri][1]).replace('</Relationships>',rels+'</Relationships>'))}
  return zipTulis(fs)}
 H.dwl=()=>run(async()=>{const b=await lemburDocx(H.ldata),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=H.dn+'.docx';document.body.append(a);a.click();a.remove()});
 
@@ -1372,7 +1375,7 @@ H.hlr=()=>{const b=$('#hb').value,y=$('#hy').value,rs=hitungLembur(b,y,C.rows);H
 H.hlx=()=>{const d=H.hlD;if(!d?.rs.length)return toast('Tidak ada data untuk diekspor',1);
  unduh(`Hitung-Lembur-${d.y}-${d.b}.csv`,'\ufeff'+[['No','Status','Nama','Golongan','Menit hari kerja (dihitung)','Menit hari libur (dihitung)','Tarif kerja per jam','Tarif libur per jam','Uang hari kerja','Uang hari libur','Hari uang makan','Uang makan','Uang lembur','Total'],...['PNS','PPPK'].flatMap(G=>d.rs.filter(o=>o.G==G).map((o,i)=>[i+1,G,o.nama,o.gol,o.biasa,o.libur,o.t?.biasa??'',o.t?.libur??'',o.ub,o.ul,o.hm,o.um,o.ub+o.ul,o.total]))].map(r=>r.map(csvSel).join(';')).join('\r\n'),'text/csv;charset=utf-8')};
 
-const DOCCSS='.ldoc{font-family:Arial,sans-serif;font-size:12px;color:#000;background:#fff}.ldoc h4{margin:0;text-align:center;font-size:14px;font-weight:700;line-height:1.5}.ldoc .tt{margin-bottom:12px}.ldoc table{border-collapse:collapse;width:100%}.ldoc td,.ldoc th{border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;color:#000;font-size:12px}.ldoc th{font-weight:700}.ldoc table:not(.nb):not(.ddb) tbody tr{height:2cm}.ldoc .pk{padding:0}.ldoc .pk div{padding:6px}.ldoc .pk div+div{border-top:1px solid #000}.ldoc table.nb{width:auto;margin-bottom:12px}.ldoc .nb td{border:0;text-align:left;padding:1px 6px}.ldoc .ttd{margin-left:55%;margin-top:26px;line-height:1.6}.ldoc .ttd .sp{height:64px}';
+const DOCCSS='.ldoc{font-family:Arial,sans-serif;font-size:12px;color:#000;background:#fff}.ldoc h4{margin:0;text-align:center;font-size:14px;font-weight:700;line-height:1.5}.ldoc .tt{margin-bottom:12px}.ldoc table{border-collapse:collapse;width:100%}.ldoc td,.ldoc th{border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;color:#000;font-size:12px}.ldoc th{font-weight:700}.ldoc table:not(.nb):not(.ddb) tbody tr{height:2cm}.ldoc .lpers+.lpers{break-before:page;page-break-before:always;margin-top:28px;padding-top:16px;border-top:2px dashed #cbd1e6}@media print{.ldoc .lpers+.lpers{margin-top:0;padding-top:0;border:0}}.ldoc .pk{padding:0}.ldoc .pk div{padding:6px}.ldoc .pk div+div{border-top:1px solid #000}.ldoc table.nb{width:auto;margin-bottom:12px}.ldoc .nb td{border:0;text-align:left;padding:1px 6px}.ldoc .ttd{margin-left:55%;margin-top:26px;line-height:1.6}.ldoc .ttd .sp{height:64px}';
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],fjam=s=>s?s.slice(0,2)+'.'+s.slice(3,5):'-',ftgl=s=>{const d=new Date(s+'T00:00');return`${pad(d.getDate())} ${BLN[d.getMonth()]} ${d.getFullYear()}`};
 const nipf=n=>{const d=dgt(n);return d.length==18?`${d.slice(0,8)} ${d.slice(8,14)} ${d.slice(14,15)} ${d.slice(15)}`:esc(n||'-')};
 function lemburDoc(p,m,t,rs,ttd){
@@ -1443,8 +1446,17 @@ const nip3=n=>{const d=dgt(n);return d.length==18?`${d.slice(0,8)} ${d.slice(8,1
 const cariPimpinan=()=>{const a=S.peg.filter(p=>p.status=='Aktif'&&p.jabatan),j=p=>p.jabatan.toLowerCase(),x=a.find(p=>j(p).includes('kepala balai'))||a.find(p=>j(p).startsWith('kepala ')&&!['sub','bagian','seksi','tata usaha','unit','kelompok'].some(k=>j(p).includes(k)));
  if(x)return{jab:x.jabatan,nama:x.nama,nip:nip3(x.nip)};const s=S.set;return s.pejabat_nama?{jab:s.pejabat_jabatan||'',nama:s.pejabat_nama,nip:nip3(s.pejabat_nip)}:null};
 H.ld=()=>{const ps=ed()?S.peg:[me],p0=LF.p||ps[0]?.id,m0=LF.m||C.rows.filter(r=>r.pegawai_id==p0).map(r=>r.tanggal.slice(0,7)).sort().pop()||TODAY.slice(0,7),pm=cariPimpinan();
- modal('Buat dokumen daftar hadir lembur',`<form onsubmit='H.lg(event);return false' oninput='H.lc(this)'><label>Pegawai<select name='p'>${ps.map(p=>`<option value='${p.id}' ${p.id==p0?'selected':''}>${esc(p.nama)}</option>`).join('')}</select></label><label>Bulan lembur<input type='month' name='m' value='${m0}' required></label><label>Kota<input name='k' value='${esc(S.set.kota||'Balikpapan')}' required></label><label>Tanggal dokumen<input type='date' name='t' value='${ymd(new Date())}' required></label><p class='lv' style='font-weight:500'>Penandatangan: ${pm?`<b>${esc(pm.nama)}</b> (${esc(pm.jab)})`:'belum diisi. Admin: tambahkan pegawai berjabatan Kepala Balai di Data Pegawai, atau isi nama pejabat di Pengaturan Kerja.'}</p><p id='lc' class='lv'></p><div class='fa'><button type='button' class='btn g' onclick='H.cm()'>Batal</button><button class='btn'>Buat dokumen</button></div></form>`);H.lc($('#md form'))};
-H.lc=f=>{const e=f.elements,n=C.rows.filter(r=>r.pegawai_id==e.p.value&&r.tanggal.startsWith(e.m.value)).length;$('#lc').textContent=n?`${n} data lembur ditemukan`:'Belum ada data lembur pada bulan ini'};
+ modal('Buat dokumen daftar hadir lembur',`<form onsubmit='H.lg(event);return false' oninput='H.lc(this)'><label>Pegawai<select name='p'>${ps.map(p=>`<option value='${p.id}' ${p.id==p0?'selected':''}>${esc(p.nama)}</option>`).join('')}</select></label><label>Bulan lembur<input type='month' name='m' value='${m0}' required></label><label>Kota<input name='k' value='${esc(S.set.kota||'Balikpapan')}' required></label><label>Tanggal dokumen<input type='date' name='t' value='${ymd(new Date())}' required></label><p class='lv' style='font-weight:500'>Penandatangan: ${pm?`<b>${esc(pm.nama)}</b> (${esc(pm.jab)})`:'belum diisi. Admin: tambahkan pegawai berjabatan Kepala Balai di Data Pegawai, atau isi nama pejabat di Pengaturan Kerja.'}</p><p id='lc' class='lv'></p><div class='fa'><button type='button' class='btn g' onclick='H.cm()'>Batal</button>${ed()?`<button type='button' class='btn g' onclick='H.lga(this.form)'>Semua pegawai</button>`:''}<button class='btn'>Buat dokumen</button></div></form>`);H.lc($('#md form'))};
+H.lc=f=>{const e=f.elements,n=C.rows.filter(r=>r.pegawai_id==e.p.value&&r.tanggal.startsWith(e.m.value)).length;const sm=ed()?new Set(C.rows.filter(r=>r.tanggal.startsWith(e.m.value)).map(r=>r.pegawai_id)).size:0;$('#lc').textContent=(n?`${n} data lembur ditemukan`:'Belum ada data lembur pegawai ini pada bulan ini')+(ed()?` · ${sm} pegawai punya data lembur pada bulan ini (tombol Semua pegawai)`:'')};
+H.lga=f=>run(async()=>{const e=f.elements,m=e.m.value,t=e.t.value,pm=cariPimpinan();
+ if(!m||!t||!e.k.value.trim())return toast('Isi bulan, kota, dan tanggal dokumen dulu',1);
+ if(!pm)return toast('Penandatangan belum diisi. Lengkapi di Data Pegawai atau Pengaturan Kerja.',1);
+ const ttd={kota:e.k.value.trim(),jab:pm.jab,nama:pm.nama,nip:pm.nip},semua=[];let html='';
+ for(const p of S.peg){const rs=C.rows.filter(r=>r.pegawai_id==p.id&&r.tanggal.startsWith(m)).sort((a,b)=>(a.tanggal+(a.jam_mulai||''))<(b.tanggal+(b.jam_mulai||''))?-1:1);if(!rs.length)continue;
+  const dk=await dukungHal(p,m,rs);semua.push({p,m,t,rs,ttd,dk:H.dkd});html+=`<div class='lpers'>${lemburDoc(p,m,t,rs,ttd)}${dk}</div>`}
+ if(!semua.length)return toast('Tidak ada data lembur pada bulan ini',1);
+ H.ldata={semua};H.doc=html;H.css=DOCCSS+LSPCSS;H.dn='Daftar-Hadir-Lembur-Semua-Pegawai-'+m;
+ modal(`Pratinjau dokumen · ${semua.length} pegawai`,`<div class='dwrap'><style>${H.css}</style><div class='ldoc'>${H.doc}</div></div><div class='fa' style='margin-top:12px'><button class='btn g' onclick='H.cm()'>Tutup</button><button class='btn g' onclick='H.dwl()'>Unduh Word</button><button class='btn' onclick='H.dp()'>Cetak / Simpan PDF</button></div>`,1)});
 H.lg=e=>{e.preventDefault();run(async()=>{const f=new FormData(e.target),p=S.peg.find(x=>x.id==f.get('p'))||me,m=f.get('m'),t=f.get('t'),
   rs=C.rows.filter(r=>r.pegawai_id==p.id&&r.tanggal.startsWith(m)).sort((a,b)=>(a.tanggal+(a.jam_mulai||''))<(b.tanggal+(b.jam_mulai||''))?-1:1);
  if(!rs.length)return toast('Tidak ada data lembur untuk pegawai dan bulan ini',1);
@@ -1665,7 +1677,9 @@ H.gsimpan=()=>run(async()=>{
  if(!data.length)throw new Error('Tidak ada isian shift untuk disimpan');
  await simpanJadwal(GB.m,data)});
 
-const kalHari=r=>Math.round((new Date(r.tgl_selesai+'T00:00')-new Date(r.tgl_mulai+'T00:00'))/864e5)+1;
+// Hari cuti outsourcing: Security dihitung semua tanggal berjalan (bekerja bergilir); bagian lain hanya hari kerja (Sabtu, Minggu, libur nasional, dan cuti bersama tidak dihitung)
+const ocHitung=(s,bag)=>bag=='Security'||isWork(s);
+const kalHari=r=>{const sec=bagCuti(r)=='Security';let n=0;for(let d=new Date(r.tgl_mulai+'T00:00'),e=new Date(r.tgl_selesai+'T00:00');d<=e;d.setDate(d.getDate()+1))if(ocHitung(ymd(d),sec?'Security':''))n++;return n};
 H.oap=(id,ok)=>run(async()=>{const n=await ask(ok?'Setujui cuti ini?':'Tolak cuti ini?',1);if(n===null)return;await db.upd('outsourcing_cuti',id,{status:ok?'disetujui':'ditolak',catatan_admin:n});toast(ok?'Cuti disetujui':'Cuti ditolak');nav('os:cuti')});
 
 // ===== MONITORING CUTI SELURUH PETUGAS OUTSOURCING =====
@@ -1688,7 +1702,7 @@ function ocData(){
   if(r.status=='pending')o.tunggu++;
   if(r.status!='disetujui')continue;
   for(let d=new Date(r.tgl_mulai+'T00:00'),e=new Date(r.tgl_selesai+'T00:00');d<=e;d.setDate(d.getDate()+1)){
-   if(d.getFullYear()!=OCY)continue;o.bln[d.getMonth()]++;o.total++;o.jenis[OCJ.includes(r.jenis)?r.jenis:'Lainnya']++}
+   if(d.getFullYear()!=OCY||!ocHitung(ymd(d),o.bag))continue;o.bln[d.getMonth()]++;o.total++;o.jenis[OCJ.includes(r.jenis)?r.jenis:'Lainnya']++}
   if(r.tgl_mulai<=TODAY&&r.tgl_selesai>=TODAY)o.kini=true}
  return[...map.values()].sort((a,b)=>bagNo(a.bag)-bagNo(b.bag)||pr(a.p?.id)-pr(b.p?.id)||a.nama.localeCompare(b.nama))}
 // Sisa cuti tahunan petugas outsourcing: jatah per tahun dikurangi hari cuti Tahunan yang disetujui pada tahun terpilih
@@ -2555,3 +2569,4 @@ try{if('serviceWorker' in navigator){const b=new Blob([`self.addEventListener('i
  login();
 })();
 </script></body></html>
+
