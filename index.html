@@ -50,6 +50,19 @@ td{padding:11px 10px;border-bottom:1px solid var(--bd);vertical-align:middle}.ac
 .hb{grid-column:1/3;display:flex;justify-content:space-between;align-items:center;gap:10px}.hb p{color:#475069;margin:4px 0 8px}
 .lk{color:var(--p);font-weight:600;cursor:pointer;text-decoration:underline}
 .jg{grid-column:1/3}.js{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}.js .ei{margin:0}
+.cs{max-height:min(60vh,460px);overflow-y:auto;padding-right:6px;margin-right:-6px;scrollbar-width:thin}.cs .ei:last-child{margin-bottom:0}
+.dkl{grid-column:1/3}
+tbody tr:hover>td,tbody tr:hover>th{box-shadow:inset 0 0 0 999px rgba(70,80,120,.09)}
+td.ch,th.ch{box-shadow:inset 0 0 0 999px rgba(70,80,120,.07)}
+tbody tr:hover>td:hover{box-shadow:inset 0 0 0 999px rgba(70,80,120,.2)}
+button:not(:disabled){transition:filter .12s,background .12s,transform .06s}
+button:not(:disabled):hover{filter:brightness(.94) saturate(.85)}
+.btn.g:not(:disabled):hover,.ib:not(:disabled):hover{background:#e4e6ee}
+button:not(:disabled):active{filter:brightness(.86);transform:translateY(1px)}
+tr[data-pid][draggable=true]{cursor:grab}tr.dr{opacity:.45}
+tr.dt>td{box-shadow:inset 0 3px 0 var(--p)!important}tr.db>td{box-shadow:inset 0 -3px 0 var(--p)!important}.mk{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:8px}.mk .dh{padding:2px 0;font-size:10px}
+.mk .k{position:relative;text-align:center;padding:6px 0;border-radius:6px;font-size:12px;cursor:pointer;background:#f6f7fb}.mk .k.we{color:var(--no)}.mk .k.rd{background:#fde8ec;color:var(--no);font-weight:600}.mk .k.td{outline:2px solid var(--p);font-weight:700}.mk .k.sl{background:var(--p);color:#fff}
+.mk .k i{display:block;position:absolute;bottom:1px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--or)}.mk .k.sl i{background:#fff}
 .rc{grid-column:3;grid-row:1/4;display:flex;flex-direction:column;gap:18px}
 .dnr{display:grid;grid-template-columns:1fr 1fr;gap:14px}.dn{text-align:center}.dn svg{width:92px}
 .dn circle{fill:none;stroke-width:5}.tr{stroke:var(--pl)}.pg{stroke:var(--p);stroke-linecap:round;transform:rotate(-90deg);transform-origin:21px 21px;transition:stroke-dasharray .8s}
@@ -84,7 +97,7 @@ td{padding:11px 10px;border-bottom:1px solid var(--bd);vertical-align:middle}.ac
 mark{background:#fff1b8;border-radius:3px;padding:0 2px}.rg summary{color:var(--p);font-weight:600;cursor:pointer;margin-top:6px}.isi{white-space:pre-wrap;margin-top:8px;color:#475069}.sn{color:#475069;margin-top:6px}.sr.big{padding:6px 18px;background:#fff;box-shadow:var(--sh)}.sr.big input{font-size:16px}
 .bn{display:none;position:absolute;left:12px;right:12px;bottom:12px;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-radius:22px;box-shadow:0 8px 30px rgba(40,50,100,.18);padding:8px;gap:2px;overflow-x:auto;z-index:20}
 .bn a{flex:1;min-width:46px;display:grid;place-items:center;padding:10px;border-radius:14px;color:var(--mu);cursor:pointer}.bn a.on{background:var(--p);color:#fff}
-@media(max-width:820px){.sb{display:none}main{padding:16px 14px 96px}.bn{display:flex}.dg,.g2{grid-template-columns:1fr}.hb,.rc,.jg{grid-column:auto;grid-row:auto}.lo2{display:grid}.top .r span{display:none}}
+@media(max-width:820px){.sb{display:none}main{padding:16px 14px 96px}.bn{display:flex}.dg,.g2{grid-template-columns:1fr}.hb,.rc,.jg,.dkl{grid-column:auto;grid-row:auto}.lo2{display:grid}.top .r span{display:none}}
 @media print{.sb,.bn,.top .r,.no-print{display:none!important}#app{position:static;display:block;overflow:visible}main{overflow:visible}}
 .pgn{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mu)}.ib:disabled{opacity:.35;cursor:default}.ask{z-index:60}
 .bn a{gap:2px;font-size:10px;font-weight:600;padding:8px 4px}.mn{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.mn button{display:grid;place-items:center;gap:6px;padding:14px 6px;border:1px solid var(--bd);background:#fff;border-radius:14px;font:600 12px Inter,sans-serif;color:var(--tx);cursor:pointer}
@@ -235,7 +248,11 @@ const db={
  async del(t,id){
   if(IS_PREVIEW){M[t]=M[t].filter(r=>r.id!=id);return}
   if(viaRpc())return edTbl(t)?tulis(t,'del',id,{}):TULIS[t]?TULIS[t][1](id):noAkses();
-  const{error}=await sb.from(t).delete().eq('id',id);if(error)throw error}
+  const{error}=await sb.from(t).delete().eq('id',id);if(error)throw error},
+ async urutPeg(list){
+  if(IS_PREVIEW){list.forEach(x=>{const p=M.pegawai.find(r=>r.id==x.id);if(p)p.urutan=x.urutan});return}
+  if(viaRpc())return rpc('simpeg_urut_pegawai',{p_token:token,p_urut:list});
+  for(const x of list){const{error}=await sb.from('pegawai').update({urutan:x.urutan}).eq('id',x.id);if(error)throw error}}
 };
 
 // ===== RIWAYAT AKTIVITAS (timeline siapa mengubah apa) =====
@@ -304,7 +321,7 @@ const bagTeks=s=>{s=String(s||'').toLowerCase();return /secur|satpam|keamanan/.t
 const bagOs=p=>bagTeks(p?.bagian)||bagTeks(p?.jabatan)||'Lainnya';
 const bagNo=b=>{const i=BAG.indexOf(b);return i<0?BAG.length:i};
 // Urutan pegawai: PNS, PPPK, lalu Outsourcing; di dalamnya mengikuti urutan Excel Data Pegawai 2026
-const urutPeg=a=>[...a].sort((x,y)=>{const i=rankPeg(x),j=rankPeg(y);const g=grpPeg(x,i);return g-grpPeg(y,j)||(g==2?bagNo(bagOs(x))-bagNo(bagOs(y)):0)||(i<0?9999:i)-(j<0?9999:j)||String(x.nama).localeCompare(String(y.nama))});
+const urutPeg=a=>[...a].sort((x,y)=>{if(x.urutan!=null||y.urutan!=null){if(x.urutan==null)return 1;if(y.urutan==null)return -1;return x.urutan-y.urutan||x.id-y.id}const i=rankPeg(x),j=rankPeg(y);const g=grpPeg(x,i);return g-grpPeg(y,j)||(g==2?bagNo(bagOs(x))-bagNo(bagOs(y)):0)||(i<0?9999:i)-(j<0?9999:j)||String(x.nama).localeCompare(String(y.nama))});
 const pr=id=>{const i=S.peg.findIndex(p=>p.id==id);return i<0?9999:i},prN=n=>{const i=S.peg.findIndex(p=>p.nama==n);return i<0?9999:i};
 async function refS(){
  [S.peg,S.libur,S.unit]=await Promise.all([db.list('pegawai'),db.list('kalender_libur'),db.list('unit_kerja')]);
@@ -1154,6 +1171,8 @@ async function dash(){
  const adm=me.role=='admin',w=adm?{}:{pegawai_id:me.id};
  const[ab,cu,ps,inf,ca]=await Promise.all([db.list('absensi',w),db.list('pengajuan_cuti',w),db.list('penilaian',w),db.list('pengumuman'),db.cutiDisetujui()]);
  const jaga=await db.jaga().catch(()=>null);
+ // Cuti petugas outsourcing (disetujui + yang tercatat di Kehadiran) ikut tampil di kartu Pegawai cuti
+ const oc=await Promise.all([db.list('outsourcing_cuti').catch(()=>[]),db.list('kehadiran_outsourcing').catch(()=>[])]).then(([c,h])=>[...c.filter(x=>x.status=='disetujui'),...dariHadir(h,c)].map(x=>({...x,os:1}))).catch(()=>[]);
  const hd=a=>(a.status=='hadir'||a.status=='terlambat')&&(!a.tipe_absen||['WFO','WFH','WFA','Dinas'].includes(a.tipe_absen)),m=TODAY.slice(0,7),aktif=S.peg.filter(p=>p.status=='Aktif').length;
  const avg=ps.length?Math.round(ps.reduce((s,x)=>s+Number(x.skor),0)/ps.length):0,pend=cu.filter(x=>x.status=='pending').length,done=cu.filter(x=>x.status=='disetujui').length;
  let dn,bk='';
@@ -1166,15 +1185,64 @@ async function dash(){
  const mo=[];for(let i=5;i>=0;i--){const d=new Date();d.setMonth(d.getMonth()-i,1);mo.push([ymd(d).slice(0,7),BLN[d.getMonth()].slice(0,3)])}
  const br=bars(mo.map(([k,l])=>({l,v:ab.filter(a=>a.tanggal.startsWith(k)&&hd(a)).length})));
  const up=S.libur.filter(l=>l.tanggal>=TODAY).sort((a,b)=>a.tanggal<b.tanggal?-1:1).slice(0,4);
- const lim=new Date();lim.setMonth(lim.getMonth()+1);const LIM=ymd(lim),ap=ca.filter(x=>x.tgl_selesai>=TODAY&&x.tgl_mulai<=LIM).sort((a,b)=>a.tgl_mulai<b.tgl_mulai?-1:1);
- const cl=r=>`<div class='ei'><b>${esc(pn(r.pegawai_id))}</b><br><small>${esc(r.jenis)} · ${fmtD(r.tgl_mulai)}${r.tgl_selesai!=r.tgl_mulai?' – '+fmtD(r.tgl_selesai):''}</small></div>`,cn=ap.filter(x=>x.tgl_mulai<=TODAY),cx=ap.filter(x=>x.tgl_mulai>TODAY),none=`<p class='em' style='padding:10px'>Tidak ada</p>`;
+ const lim=new Date();lim.setMonth(lim.getMonth()+1);const LIM=ymd(lim),ap=ca.concat(oc).filter(x=>x.tgl_selesai>=TODAY&&x.tgl_mulai<=LIM).sort((a,b)=>a.tgl_mulai<b.tgl_mulai?-1:1);
+ const cl=r=>`<div class='ei'><b>${esc(r.os?(pegCuti(r.nama,r.pegawai_id)?.nama||r.nama):pn(r.pegawai_id))}</b>${r.os?' <small>(Outsourcing)</small>':''}<br><small>${esc(r.jenis)} · ${fmtD(r.tgl_mulai)}${r.tgl_selesai!=r.tgl_mulai?' – '+fmtD(r.tgl_selesai):''}</small></div>`,cn=ap.filter(x=>x.tgl_mulai<=TODAY),cx=ap.filter(x=>x.tgl_mulai>TODAY),none=`<p class='em' style='padding:10px'>Tidak ada</p>`;
  $('#v').innerHTML=`<div class="dg"><div class="card hb hf" role="img" aria-label="Foto bersama pegawai"><div><h2>Halo, ${esc(me.nama)}!</h2><p>${msg}</p><a class="lk" onclick="nav('${adm?'cuti:pending':'absensi:d'}')">${adm?'Tinjau pengajuan':'Buka absensi'}</a></div></div>
  ${kartuJaga(jaga)}
  <div class="card"><h3>Kehadiran 6 bulan terakhir</h3>${br}</div>
  <div class="card"><h3>Ringkasan</h3><div class="dnr">${dn.join('')}</div>${bk?`<small style="display:block;margin-top:10px">${bk}</small>`:''}</div>
- <div class="rc"><div class="card"><h3>Pegawai cuti</h3><small>Hari ini</small>${cn.map(cl).join('')||none}<small style='display:block;margin-top:12px'>1 bulan ke depan</small>${cx.map(cl).join('')||none}</div><div class="card"><h3>Agenda mendatang</h3>${up.map((l,i)=>`<div class="ei${i?'':' f'}"><b>${esc(l.keterangan)}</b><br><small>${fmtD(l.tanggal)} · ${LB[l.jenis]}</small></div>`).join('')||'<p class="em">Belum ada data</p>'}</div>
- <div class="card"><h3>Pengumuman</h3>${inf.slice(0,3).map(x=>`<div class="ei"><b>${esc(x.judul)}</b><br><small>${fmtD(x.tgl)}</small></div>`).join('')||'<p class="em">Belum ada data</p>'}</div></div></div>`;
+ <div class="rc"><div class="card"><h3>Pegawai cuti</h3><div class="cs"><small>Hari ini</small>${cn.map(cl).join('')||none}<small style='display:block;margin-top:12px'>1 bulan ke depan</small>${cx.map(cl).join('')||none}</div></div><div class="card"><h3>Agenda mendatang</h3>${up.map((l,i)=>`<div class="ei${i?'':' f'}"><b>${esc(l.keterangan)}</b><br><small>${fmtD(l.tanggal)} · ${LB[l.jenis]}</small></div>`).join('')||'<p class="em">Belum ada data</p>'}</div>
+ <div class="card"><h3>Pengumuman</h3>${inf.slice(0,3).map(x=>`<div class="ei"><b>${esc(x.judul)}</b><br><small>${fmtD(x.tgl)}</small></div>`).join('')||'<p class="em">Belum ada data</p>'}</div><div class="card" id="dkal"></div></div></div>`;
+ DKC=ca.concat(oc);DKM=TODAY.slice(0,7);dkRender()
 }
+// Kalender mini di Dashboard (Ringkasan): libur, cuti bersama, kegiatan, dan pegawai cuti (termasuk outsourcing)
+let DKM='',DKC=[];
+const cutiNama=r=>r.os?(pegCuti(r.nama,r.pegawai_id)?.nama||r.nama):pn(r.pegawai_id);
+function dkRender(){
+ const el=$('#dkal');if(!el)return;
+ const[y,mo]=DKM.split('-').map(Number),dim=new Date(y,mo,0).getDate(),off=(new Date(y,mo-1,1).getDay()+6)%7;
+ let cells='<div></div>'.repeat(off);
+ for(let d=1;d<=dim;d++){const s=`${DKM}-${pad(d)}`,e=S.libur.filter(x=>x.tanggal==s),merah=e.some(x=>x.jenis=='libur'||x.jenis=='cuti_bersama');
+  cells+=`<div class="k${merah?' rd':!isWork(s)?' we':''}${s==TODAY?' td':''}"${e.length?` title="${esc(e.map(x=>x.keterangan).join(', '))}"`:''}>${d}</div>`}
+ el.innerHTML=`<div class="bar" style="margin:0"><h3 style="margin:0;font-size:14px">${BLN[mo-1]} ${y}</h3><div><button class="ib" onclick="H.dkm(-1)" aria-label="Bulan sebelumnya">‹</button> <button class="ib" onclick="H.dkm(1)" aria-label="Bulan berikutnya">›</button></div></div><div class="mk">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<div class="dh">${x}</div>`).join('')}${cells}</div>`}
+H.dkm=n=>{const[y,m]=DKM.split('-').map(Number),d=new Date(y,m-1+n,1);DKM=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;dkRender()};
+
+// ===== URUTAN PEGAWAI: admin menyeret baris pegawai pada tabel mana pun; disimpan di pegawai.urutan =====
+let DRGS=null,DRGT=null,CHTS=null;
+const dragInit=()=>{
+ if(!me||me.role!='admin'||!S.peg?.length)return;
+ const mp=new Map();S.peg.forEach(p=>{const k=nm(p.nama);if(k){if(!mp.has(k))mp.set(k,[]);mp.get(k).push(p)}});
+ document.querySelectorAll('#v table').forEach(t=>{
+  const rows=[...t.tBodies].flatMap(b=>[...b.rows]),hit=[],used=new Set();
+  rows.forEach(r=>{let c=null;for(const td of [...r.cells].slice(0,4)){const l=mp.get(nm(td.textContent));if(l){c=l;break}}
+   if(!c)return;const tx=r.textContent.toLowerCase();
+   const p=c.length==1?c[0]:(c.filter(x=>x.status_kepegawaian&&tx.includes(String(x.status_kepegawaian).toLowerCase()))[0]||c.find(x=>!used.has(x.id)));
+   if(p&&!used.has(p.id)){used.add(p.id);hit.push([r,p.id])}else if(p)hit.push([r,null])});
+  const ok=hit.length>1&&hit.every(h=>h[1]!=null);
+  rows.forEach(r=>{r.draggable=false;delete r.dataset.pid});
+  if(ok)hit.forEach(([r,id])=>{r.draggable=true;r.dataset.pid=id})})};
+let DRGM=0;new MutationObserver(()=>{clearTimeout(DRGM);DRGM=setTimeout(dragInit,120)}).observe(document.body,{childList:true,subtree:true});
+const dragBersih=()=>{document.querySelectorAll('tr.dr,tr.dt,tr.db').forEach(r=>r.classList.remove('dr','dt','db'));DRGS=DRGT=null};
+document.addEventListener('dragstart',e=>{const tr=e.target.closest?.('tr[data-pid]');if(!tr)return;DRGS=tr;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',tr.dataset.pid);tr.classList.add('dr')});
+document.addEventListener('dragover',e=>{if(!DRGS)return;const tr=e.target.closest?.('tr[data-pid]');if(!tr||tr===DRGS||tr.parentNode!==DRGS.parentNode)return;e.preventDefault();
+ document.querySelectorAll('tr.dt,tr.db').forEach(r=>r.classList.remove('dt','db'));tr.classList.add(e.clientY<tr.getBoundingClientRect().top+tr.offsetHeight/2?'dt':'db');DRGT=tr});
+// Kolom No tetap di posisinya: hanya data pegawai yang berpindah, nomor urut tidak ikut terseret
+const nomorIdx=rs=>{const i=[...rs[0].cells].slice(0,2).findIndex(c=>/^\d+$/.test(c.textContent.trim()));return i>=0&&rs.every(r=>/^\d+$/.test((r.cells[i]?.textContent||'').trim()))?i:-1};
+document.addEventListener('drop',e=>{if(!DRGS||!DRGT)return;e.preventDefault();const up=DRGT.classList.contains('dt'),g=DRGS,tb=DRGT.parentNode,prs=()=>[...tb.querySelectorAll('tr[data-pid]')],ix=nomorIdx(prs()),no=ix<0?[]:prs().map(r=>r.cells[ix].textContent);
+ tb.insertBefore(g,up?DRGT:DRGT.nextSibling);if(ix>=0)prs().forEach((r,i)=>{r.cells[ix].textContent=no[i]});dragBersih();simpanUrut(g)});
+document.addEventListener('dragend',dragBersih);
+const simpanUrut=tr=>run(async()=>{
+ const pid=+tr.dataset.pid,seq=[...tr.parentNode.querySelectorAll('tr[data-pid]')].map(r=>+r.dataset.pid),i=seq.indexOf(pid),G=S.peg.map(p=>p.id).filter(id=>id!=pid);
+ let at=i<seq.length-1?G.indexOf(seq[i+1]):G.indexOf(seq[i-1])+1;if(at<0)at=G.length;G.splice(at,0,pid);
+ const ubah=G.map((id,k)=>({id,urutan:(k+1)*10})).filter(x=>S.peg.find(p=>p.id==x.id)?.urutan!==x.urutan);if(!ubah.length)return;
+ try{await db.urutPeg(ubah)}catch(e){nav(cur);throw e}
+ ubah.forEach(x=>{S.peg.find(p=>p.id==x.id).urutan=x.urutan});S.peg=urutPeg(S.peg);toast('Urutan pegawai disimpan')});
+// Sorot kolom di bawah kursor (tabel tanpa sel gabungan di baris tersebut)
+document.addEventListener('mouseover',e=>{const c=e.target.closest?.('td,th'),t=c?.closest('table');
+ if(!c||!t||c.colSpan>1){if(CHTS){CHTS.forEach(x=>x.classList.remove('ch'));CHTS=null}return}
+ if(CHTS&&CHTS.c===c)return;if(CHTS)CHTS.forEach(x=>x.classList.remove('ch'));
+ const n=c.parentNode.cells.length,els=[...t.rows].filter(r=>r.cells.length==n).map(r=>r.cells[c.cellIndex]).filter(x=>x&&x!==c&&x.colSpan==1&&x.rowSpan==1);
+ els.forEach(x=>x.classList.add('ch'));els.c=c;CHTS=els});
 
 // ===== KALENDER KERJA =====
 const bdKal=j=>j=='libur'?'<span class="bd">Libur</span>':bd(j);
@@ -2031,7 +2099,7 @@ const UMC=[['Jml. Hari Kerja','hk'],['Cuti','cuti'],['Izin','izin'],['Terlambat'
 const WD2=['Mg','Sn','Sl','Rb','Km','Jm','Sb'];
 const UMCSS=`.umw{overflow:auto;max-height:68vh;border-radius:12px;background:#fff;box-shadow:var(--sh)}.umt{border-collapse:separate;border-spacing:0;font-size:11px;width:max-content}.umt th,.umt td{border-right:1px solid #E3E6F0;border-bottom:1px solid #E3E6F0;padding:0;text-align:center;height:28px;min-width:27px;background:#fff}.umt thead th{position:sticky;top:0;background:#F3F4FA;z-index:2;font-weight:600;color:#2a3150}.umt thead tr+tr th{top:28px}.umt .s1{position:sticky;left:0;min-width:34px;z-index:1}.umt .s2{position:sticky;left:34px;min-width:220px;max-width:220px;text-align:left;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}.umt thead .s1,.umt thead .s2{z-index:3}.umt .off{background:#EEEFF6}.umt thead .off{background:#E3E5F0;color:#7a819a}.umt td.c{font-weight:700;font-size:9px}.umt.ed td.c{cursor:pointer}.umt.ed td.c:hover{outline:2px solid var(--p);outline-offset:-2px}.ums th,.ums td{padding:8px 9px;font-size:12px;text-align:center}.ums th{white-space:normal;line-height:1.25}.ums td:nth-child(2),.ums th:nth-child(2){text-align:left;white-space:nowrap}.umt .tot{font-weight:700;min-width:46px;background:#F7F8FC}.chp{border:1.5px solid transparent;border-radius:99px;padding:5px 12px;font:700 12px Inter,sans-serif;cursor:pointer}.chp.on{border-color:var(--p);box-shadow:0 0 0 3px #d9defa}.fx{display:block;font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;margin-top:3px;white-space:nowrap;width:max-content;max-width:100%}.fx-WFH{background:#DCE8FB;color:#2a5fb8}.fx-WFA{background:#EADDFB;color:#6a3fb0}.fx-Dinas{background:#FFE6D2;color:#b4561a}.umt .hl{background:#FCE0E4}.umt thead .hl{background:#F6B8C2;color:#a3162f}.umt .hc{background:#FFEADB}.umt thead .hc{background:#FFCFA8;color:#a24a14}`;
 let UMP=TODAY.slice(0,7),UMB='V',UMT='k',UMD=[],UMA=[],UML=[],UMU=[],UMOV=new Set();
-const umPeg=()=>S.peg.filter(p=>p.status=='Aktif'&&p.status_kepegawaian!='Outsourcing'&&(ed()||p.id==me.id)).sort((a,b)=>a.id-b.id);
+const umPeg=()=>S.peg.filter(p=>p.status=='Aktif'&&p.status_kepegawaian!='Outsourcing'&&(ed()||p.id==me.id));
 const umHari=ym=>{const dim=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();return Array.from({length:dim},(_,i)=>{const s=`${ym}-${pad(i+1)}`;return{d:i+1,s,w:new Date(s+'T00:00').getDay(),off:!isWork(s),lb:S.libur.find(l=>l.tanggal==s&&(l.jenis=='libur'||l.jenis=='cuti_bersama'))}})};
 const kl=x=>x.lb?(x.lb.jenis=='libur'?'hl':'hc'):x.off?'off':'';
 const umTabs=()=>`<div class='tabs'>${[['k','Rekap Kalender'],['r','Ringkasan & Tarif']].map(([k,l])=>`<button class='${k==UMT?'on':''}' onclick="H.umt('${k}')">${l}</button>`).join('')}</div>`;
@@ -2575,3 +2643,4 @@ try{if('serviceWorker' in navigator){const b=new Blob([`self.addEventListener('i
  login();
 })();
 </script></body></html>
+
