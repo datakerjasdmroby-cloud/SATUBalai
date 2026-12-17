@@ -125,7 +125,7 @@ const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & 
 const SUPABASE_URL = "https://riyqhbcwauprunwqhkft.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_dnamBMKI6_pmgENqKgprHQ_JAsA811m";
 
-const VERSI='2026-12-15.2';
+const VERSI='2026-12-17.2';
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 window.$=$;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2012,31 +2012,37 @@ H.mtx=k=>run(async()=>{
 
 // ===== UANG MAKAN: REKAP KALENDER (isi manual, isi otomatis, unduh Excel) =====
 const EXJS='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
-const UMK={V:{s:'V',n:'Hadir (dapat uang makan)',c:'#DDF3E4',t:'#1b7f45'},DL:{s:'DL',n:'Dinas luar kota',c:'#DCE8FB',t:'#2a5fb8'},DK:{s:'DK',n:'Dinas dalam kota lebih dari 8 jam',c:'#EADDFB',t:'#6a3fb0'},DINAS:{s:'DN',n:'Dinas lainnya (tanpa potongan)',c:'#DDF1F6',t:'#1d6f86'},CUTI:{s:'CUTI',n:'Cuti',c:'#FFF1D6',t:'#a8690a'},IZIN:{s:'IZIN',n:'Izin',c:'#FFE6D2',t:'#b4561a'},TK:{s:'TK',n:'Tanpa keterangan',c:'#FCE0E0',t:'#c0392b'}};
+const UMK={V:{s:'V',n:'Hadir (dapat uang makan)',c:'#FFFFFF',t:'#000000'},DL:{s:'DL',n:'Dinas luar kota',c:'#DCE8FB',t:'#000000'},DK:{s:'DK',n:'Dinas dalam kota lebih dari 8 jam',c:'#EADDFB',t:'#000000'},DINAS:{s:'DN',n:'Dinas lainnya (tanpa potongan)',c:'#DDF1F6',t:'#000000'},CUTI:{s:'CUTI',n:'Cuti',c:'#FFF1D6',t:'#000000'},IZIN:{s:'IZIN',n:'Izin',c:'#FFE6D2',t:'#000000'},TK:{s:'TK',n:'Tanpa keterangan',c:'#FCE0E0',t:'#000000'}};
 const UMC=[['Jml. Hari Kerja','hk'],['Cuti','cuti'],['Izin','izin'],['Terlambat','telat'],['Pulang Awal','pa'],['Lupa Absen','lupa'],['Tanpa Ket.','tk'],['Tugas DK > 8 Jam & Luar Kota','tugas'],['Lembur','lembur'],['Total Hari Kerja','total']];
 const WD2=['Mg','Sn','Sl','Rb','Km','Jm','Sb'];
 const UMCSS=`.umw{overflow:auto;max-height:68vh;border-radius:12px;background:#fff;box-shadow:var(--sh)}.umt{border-collapse:separate;border-spacing:0;font-size:11px;width:max-content}.umt th,.umt td{border-right:1px solid #E3E6F0;border-bottom:1px solid #E3E6F0;padding:0;text-align:center;height:28px;min-width:27px;background:#fff}.umt thead th{position:sticky;top:0;background:#F3F4FA;z-index:2;font-weight:600;color:#2a3150}.umt thead tr+tr th{top:28px}.umt .s1{position:sticky;left:0;min-width:34px;z-index:1}.umt .s2{position:sticky;left:34px;min-width:220px;max-width:220px;text-align:left;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}.umt thead .s1,.umt thead .s2{z-index:3}.umt .off{background:#EEEFF6}.umt thead .off{background:#E3E5F0;color:#7a819a}.umt td.c{font-weight:700;font-size:9px}.umt.ed td.c{cursor:pointer}.umt.ed td.c:hover{outline:2px solid var(--p);outline-offset:-2px}.ums th,.ums td{padding:8px 9px;font-size:12px;text-align:center}.ums th{white-space:normal;line-height:1.25}.ums td:nth-child(2),.ums th:nth-child(2){text-align:left;white-space:nowrap}.umt .tot{font-weight:700;min-width:46px;background:#F7F8FC}.chp{border:1.5px solid transparent;border-radius:99px;padding:5px 12px;font:700 12px Inter,sans-serif;cursor:pointer}.chp.on{border-color:var(--p);box-shadow:0 0 0 3px #d9defa}.fx{display:block;font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;margin-top:3px;white-space:nowrap;width:max-content;max-width:100%}.fx-WFH{background:#DCE8FB;color:#2a5fb8}.fx-WFA{background:#EADDFB;color:#6a3fb0}.fx-Dinas{background:#FFE6D2;color:#b4561a}.umt .hl{background:#FCE0E4}.umt thead .hl{background:#F6B8C2;color:#a3162f}.umt .hc{background:#FFEADB}.umt thead .hc{background:#FFCFA8;color:#a24a14}`;
-let UMP=TODAY.slice(0,7),UMB='V',UMT='k',UMD=[],UMA=[],UML=[];
+let UMP=TODAY.slice(0,7),UMB='V',UMT='k',UMD=[],UMA=[],UML=[],UMU=[],UMOV=new Set();
 const umPeg=()=>S.peg.filter(p=>p.status=='Aktif'&&p.status_kepegawaian!='Outsourcing'&&(ed()||p.id==me.id)).sort((a,b)=>a.id-b.id);
 const umHari=ym=>{const dim=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();return Array.from({length:dim},(_,i)=>{const s=`${ym}-${pad(i+1)}`;return{d:i+1,s,w:new Date(s+'T00:00').getDay(),off:!isWork(s),lb:S.libur.find(l=>l.tanggal==s&&(l.jenis=='libur'||l.jenis=='cuti_bersama'))}})};
 const kl=x=>x.lb?(x.lb.jenis=='libur'?'hl':'hc'):x.off?'off':'';
 const umTabs=()=>`<div class='tabs'>${[['k','Rekap Kalender'],['r','Ringkasan & Tarif']].map(([k,l])=>`<button class='${k==UMT?'on':''}' onclick="H.umt('${k}')">${l}</button>`).join('')}</div>`;
 H.umt=t=>{UMT=t;nav('makan')};
+// Peta sel uang makan = isian di tabel + cuti disetujui dari menu Kepegawaian > Cuti.
+// Cuti (semua jenis) hanya mengisi hari kerja: Sabtu, Minggu, libur nasional dan cuti bersama dilewati.
+// Sel yang sudah diisi kode lain (DL, DK, DN, IZIN, CUTI, TK) tidak ditimpa; sel kosong atau V diganti CUTI/IZIN.
+const umMap=ym=>{const mp={};UMOV=new Set();UMD.forEach(r=>{if(r.tanggal.startsWith(ym))mp[r.pegawai_id+'|'+r.tanggal]=r.kode});
+ UMU.forEach(c=>{if(c.status!='disetujui'||c.tgl_selesai<ym+'-01'||c.tgl_mulai>ym+'-31')return;
+  for(let d=new Date(c.tgl_mulai+'T00:00'),e=new Date(c.tgl_selesai+'T00:00');d<=e;d.setDate(d.getDate()+1)){const s=ymd(d);if(!s.startsWith(ym)||!isWork(s))continue;
+   const q=c.pegawai_id+'|'+s;if(mp[q]&&mp[q]!='V')continue;mp[q]=c.jenis=='Izin'?'IZIN':'CUTI';UMOV.add(q)}});return mp};
 const umHit=(p,ym,hk)=>{
- const m=UMD.filter(r=>r.pegawai_id==p.id&&r.tanggal.startsWith(ym)),c=k=>m.filter(r=>r.kode==k).length,jp=String(S.set.jam_pulang||'16:00').slice(0,5);
+ const mm=umMap(ym),m=Object.keys(mm).filter(q=>q.startsWith(p.id+'|')).map(q=>({kode:mm[q]})),c=k=>m.filter(r=>r.kode==k).length,jp=String(S.set.jam_pulang||'16:00').slice(0,5);
  const ab=UMA.filter(a=>a.pegawai_id==p.id&&a.tanggal.startsWith(ym)),hd=ab.filter(a=>['hadir','terlambat'].includes(a.status));
  const o={v:c('V'),cuti:c('CUTI'),izin:c('IZIN'),tk:c('TK'),tugas:c('DL')+c('DK'),telat:ab.filter(a=>a.status=='terlambat').length,
   pa:hd.filter(a=>a.jam_pulang&&a.jam_pulang.slice(0,5)<jp).length,
   lupa:hd.filter(a=>a.tanggal<TODAY&&(!a.jam_masuk||!a.jam_pulang)&&!/^Diinput admin/.test(a.catatan||'')).length,
   lembur:new Set(UML.filter(l=>l.pegawai_id==p.id&&l.tanggal.startsWith(ym)).map(l=>l.tanggal)).size,hk};
  o.total=Math.max(0,hk-o.cuti-o.izin-o.tk-o.tugas);return o};
-async function uangMakanKal(){[UMD,UMA,UML]=await Promise.all([db.list('uang_makan_harian'),db.list('absensi'),db.list('lembur')]);umRender()}
+async function uangMakanKal(){[UMD,UMA,UML,UMU]=await Promise.all([db.list('uang_makan_harian'),db.list('absensi'),db.list('lembur'),db.cutiDisetujui()]);umRender()}
 function umRender(){
- const adm=ed(),ym=UMP,dd=umHari(ym),ps=umPeg(),hk=dd.filter(x=>!x.off).length,sc=$('.umw')?.scrollLeft||0,mp={};
- UMD.forEach(r=>{if(r.tanggal.startsWith(ym))mp[r.pegawai_id+'|'+r.tanggal]=r.kode});
+ const adm=ed(),ym=UMP,dd=umHari(ym),ps=umPeg(),hk=dd.filter(x=>!x.off).length,sc=$('.umw')?.scrollLeft||0,mp=umMap(ym),ov=new Set(UMOV);
  const mr=dd.filter(x=>x.lb),merah=`<h4>Tanggal merah bulan ini</h4>${mr.map(x=>`<div class='ev'>${bd(x.lb.jenis)}<span>${fmtD(x.s)}</span><b>${esc(x.lb.keterangan)}</b></div>`).join('')||`<small>Tidak ada libur nasional atau cuti bersama pada bulan ini.</small>`}`;
  const head=`<tr><th class='s1' rowspan='2'>No</th><th class='s2' rowspan='2'>Nama Pegawai</th>${dd.map(x=>`<th class='${kl(x)}' title='${esc(x.lb?.keterangan||'')}'>${x.d}</th>`).join('')}<th rowspan='2' class='tot'>Jml V</th></tr><tr>${dd.map(x=>`<th class='${kl(x)}' title='${esc(x.lb?.keterangan||'')}' style='font-weight:500;font-size:10px'>${WD2[x.w]}</th>`).join('')}</tr>`;
- const rows=ps.map((p,i)=>`<tr><td class='s1'>${i+1}</td><td class='s2' title='${esc(p.nama)}'>${esc(p.nama)}</td>${dd.map(x=>{const k=mp[p.id+'|'+x.s],u=UMK[k];return`<td class='c ${kl(x)}'${x.lb?` title='${esc(x.lb.keterangan)}'`:''}${adm?` onclick="H.umc(${p.id},'${x.s}')"`:''}${u?` style='background:${u.c};color:${u.t}'`:''}>${u?u.s:''}</td>`}).join('')}<td class='tot'>${dd.filter(x=>mp[p.id+'|'+x.s]=='V').length}</td></tr>`).join('')||`<tr><td colspan='${dd.length+3}' class='em'>Belum ada pegawai</td></tr>`;
+ const rows=ps.map((p,i)=>`<tr><td class='s1'>${i+1}</td><td class='s2' title='${esc(p.nama)}'>${esc(p.nama)}</td>${dd.map(x=>{const k=mp[p.id+'|'+x.s],u=UMK[k],dc=ov.has(p.id+'|'+x.s);return`<td class='c ${kl(x)}'${dc?` title='Dari menu Cuti (disetujui)'`:x.lb?` title='${esc(x.lb.keterangan)}'`:''}${adm?` onclick="H.umc(${p.id},'${x.s}')"`:''}${u?` style='background:${u.c};color:${u.t}'`:''}>${u?u.s:''}</td>`}).join('')}<td class='tot'>${dd.filter(x=>mp[p.id+'|'+x.s]=='V').length}</td></tr>`).join('')||`<tr><td colspan='${dd.length+3}' class='em'>Belum ada pegawai</td></tr>`;
  const pal=adm?`<div class='bar' style='margin:12px 0 0;gap:6px;justify-content:flex-start'><small>Pilih kode, lalu klik sel pada tabel:</small>${Object.entries(UMK).map(([k,c])=>`<button class='chp${UMB==k?' on':''}' style='background:${c.c};color:${c.t}' title='${esc(c.n)}' onclick="H.umb('${k}')">${c.s}</button>`).join('')}<button class='chp${UMB==''?' on':''}' style='background:#EEEFF6;color:#475069' onclick="H.umb('')">Hapus</button></div>`:'';
  const sm=ps.map((p,i)=>{const o=umHit(p,ym,hk);return`<tr><td>${i+1}</td><td style='text-align:left'>${esc(p.nama)}</td>${UMC.map(([,k])=>`<td${k=='total'?` style='background:#DDF3E4;font-weight:700'`:''}>${o[k]}</td>`).join('')}</tr>`}).join('');
  $('#v').innerHTML=`<style>${UMCSS}</style>${ppTabs('makan')}${umTabs()}
@@ -2054,16 +2060,16 @@ const umSet=async(pid,s,k)=>{const e=UMD.find(r=>r.pegawai_id==pid&&r.tanggal==s
  else{const n={pegawai_id:pid,tanggal:s,kode:k};UMD.unshift(n);umRender();const r=await db.add('uang_makan_harian',n);n.id=r.id}};
 H.umc=(pid,s)=>run(async()=>{try{await umSet(pid,s,UMB)}catch(e){await uangMakanKal();throw e}});
 H.umv=()=>run(async()=>{
- const dd=umHari(UMP),mp=new Set(UMD.map(r=>r.pegawai_id+'|'+r.tanggal)),rows=[];
+ const dd=umHari(UMP),mp=new Set(Object.keys(umMap(UMP))),rows=[];
  umPeg().forEach(p=>dd.forEach(x=>{if(!x.off&&x.s<=TODAY&&!mp.has(p.id+'|'+x.s))rows.push({pegawai_id:p.id,tanggal:x.s,kode:'V'})}));
  if(!rows.length)return toast('Tidak ada sel kosong pada hari kerja',1);
  if(!await ask(`Isi kode V pada ${rows.length} sel kosong (hari kerja sampai hari ini)?`))return;
  await db.ups('uang_makan_harian',rows,'pegawai_id,tanggal');await uangMakanKal();toast(`${rows.length} sel terisi`)});
 H.umo=()=>run(async()=>{
- const dd=umHari(UMP),mp=new Set(UMD.map(r=>r.pegawai_id+'|'+r.tanggal)),cuti=await db.cutiDisetujui(),rows=[];
+ const dd=umHari(UMP),mp=new Set(Object.keys(umMap(UMP))),cuti=UMU,rows=[];
  umPeg().forEach(p=>dd.forEach(x=>{if(x.off||x.s>TODAY||mp.has(p.id+'|'+x.s))return;
   const a=UMA.find(z=>z.pegawai_id==p.id&&z.tanggal==x.s),c=cuti.find(z=>z.pegawai_id==p.id&&x.s>=z.tgl_mulai&&x.s<=z.tgl_selesai);let k='';
-  if(c)k=c.jenis=='Izin'?'IZIN':'CUTI';
+  if(c)return;
   else if(a&&['hadir','terlambat'].includes(a.status))k=a.tipe_absen=='Dinas'?'DINAS':'V';
   else if(a&&a.status=='cuti')k='CUTI';else if(a&&a.status=='izin')k='IZIN';
   if(k)rows.push({pegawai_id:p.id,tanggal:x.s,kode:k})}));
@@ -2076,7 +2082,7 @@ H.umx=()=>run(async()=>{
  const ps=umPeg();if(!ps.length)throw new Error('Tidak ada pegawai untuk direkap');
  toast('Menyiapkan file Excel...');await loadJS(EXJS);
  const ym=UMP,Y=+ym.slice(0,4),Mo=+ym.slice(5),dd=umHari(ym),hk=dd.filter(x=>!x.off).length,per=`${BLN[Mo-1].toUpperCase()} ${Y}`,NC=34,pm=cariPimpinan()||{},mp={};
- UMD.forEach(r=>{if(r.tanggal.startsWith(ym))mp[r.pegawai_id+'|'+r.tanggal]=r.kode});
+ Object.assign(mp,umMap(ym));
  const ar=h=>'FF'+h.slice(1).toUpperCase(),ln={style:'thin',color:{argb:'FF9AA3B8'}},bdr={top:ln,left:ln,bottom:ln,right:ln};
  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet(BLN[Mo-1].toUpperCase(),{views:[{state:'frozen',xSplit:2,ySplit:7}],pageSetup:{paperSize:8,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
  ws.getColumn(1).width=5;ws.getColumn(2).width=36;for(let c=3;c<=33;c++)ws.getColumn(c).width=4.8;ws.getColumn(34).width=8;
