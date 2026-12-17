@@ -937,7 +937,7 @@ const CF={
   acts:r=>`<button class="ib" title="Cetak slip" onclick="H.slip(${r.id})">${I('printer')}</button>`,
   fields:[PEG,{k:'periode',l:'Periode',t:'month',r:1},{k:'gaji_pokok',l:'Gaji pokok',t:'number',r:1},{k:'tunjangan',l:'Tunjangan',t:'number'},{k:'potongan',l:'Potongan',t:'number'}],
   cols:[PC,{k:'periode',l:'Periode'},{l:'Gaji pokok',f:r=>rp(r.gaji_pokok)},{l:'Tunjangan',f:r=>rp(r.tunjangan)},{l:'Potongan',f:r=>rp(r.potongan)},{l:'Total',f:r=>`<b>${rp(r.total)}</b>`}]},
- makan:{t:'uang_makan',title:'Uang Makan',own:1,add:'a',edit:'a',del:'a',vf:rs=>umVf(rs),top:()=>ppTabs('makan')+umTabs()+(ed()?`<div class="card bar"><div><h3>Hitung dari Rekap Kalender</h3><small>Jumlah hari mengikuti Total Hari Kerja pada tab Rekap Kalender. Tarif per hari mengikuti golongan (II, III, IV).</small></div><button class="btn" onclick="H.um()">${I('check')} Hitung uang makan</button></div>`:'')+umBulanan(),
+ makan:{t:'uang_makan',title:'Uang Makan',own:1,add:'a',edit:'a',del:'a',vf:rs=>umVf(rs),top:()=>ppTabs('makan')+umTabs()+(ed()?`<div class="card bar"><div><h3>Hitung dari Rekap Kalender</h3><small>Jumlah hari = jumlah kode V pada tab Rekap Kalender (kode lain tidak dihitung). Tarif per hari mengikuti golongan (II, III, IV).</small></div><button class="btn" onclick="H.um()">${I('check')} Hitung uang makan</button></div>`:'')+umBulanan(),
   pre2:p=>({total:(p.jumlah_hari||0)*(p.tarif||0)}),
   fields:[PEG,{k:'periode',l:'Periode',t:'month',r:1},{k:'jumlah_hari',l:'Jumlah hari hadir',t:'number',r:1},{k:'tarif',l:'Tarif per hari',t:'number',r:1}],
   cols:[PC,{l:'Status',f:r=>umSt(r.pegawai_id)},{l:'Gol.',f:r=>esc(S.peg.find(p=>p.id==r.pegawai_id)?.golongan||'-')},{k:'periode',l:'Periode'},{k:'jumlah_hari',l:'Hari'},{l:'Tarif/hari',f:r=>rp(r.tarif)},{l:'Total',f:r=>`<b>${rp(r.total)}</b>`}]},
@@ -998,7 +998,7 @@ H.slip=id=>{const r=C.rows.find(x=>x.id==id),w=open('','_blank');if(!w)return to
 const dlg=(t,fn,body)=>modal(t,`<form onsubmit="H.${fn}(event);return false">${body}<div class="fa"><button type="button" class="btn g" onclick="H.cm()">Batal</button><button class="btn">Proses</button></div></form>`);
 const bulanLalu=m=>{const d=new Date(+m.slice(0,4),+m.slice(5)-2,1);return ymd(d).slice(0,7)};
 const TMK=[['ii','II',35000],['iii','III',37000],['iv','IV',41000]],tmk=n=>({2:'ii',3:'iii',4:'iv'}[n]);
-H.um=()=>dlg('Hitung uang makan dari Rekap Kalender','ums',`<label>Periode<input type="month" name="m" value="${UMP}" required></label><h4 style="margin:12px 0 4px">Tarif uang makan per hari</h4><small>Tarif mengikuti golongan pegawai dan disimpan sebagai pengaturan.</small>${TMK.map(([k,r,d])=>`<label>Golongan ${r} (Rp)<input type="number" name="t_${k}" min="0" value="${+S.set['tarif_makan_'+k]||d}" required></label>`).join('')}<small>Jumlah hari = Total Hari Kerja pada Rekap Kalender periode tersebut. Pegawai yang belum punya isian di Rekap Kalender, atau golongannya tidak punya tarif, akan dilewati.</small><br><br>`);
+H.um=()=>dlg('Hitung uang makan dari Rekap Kalender','ums',`<label>Periode<input type="month" name="m" value="${UMP}" required></label><h4 style="margin:12px 0 4px">Tarif uang makan per hari</h4><small>Tarif mengikuti golongan pegawai dan disimpan sebagai pengaturan.</small>${TMK.map(([k,r,d])=>`<label>Golongan ${r} (Rp)<input type="number" name="t_${k}" min="0" value="${+S.set['tarif_makan_'+k]||d}" required></label>`).join('')}<small>Jumlah hari = jumlah kode V pada Rekap Kalender periode tersebut. Pegawai yang belum punya isian di Rekap Kalender, atau golongannya tidak punya tarif, akan dilewati.</small><br><br>`);
 H.ums=e=>{e.preventDefault();const f=new FormData(e.target),m=f.get('m');run(async()=>{
  const tr=Object.fromEntries(TMK.map(([k])=>[k,+f.get('t_'+k)||0]));
  if(TMK.some(([k])=>(+S.set['tarif_makan_'+k]||0)!=tr[k])){const pt={tarif_makan_ii:tr.ii,tarif_makan_iii:tr.iii,tarif_makan_iv:tr.iv};
@@ -2050,7 +2050,7 @@ const umHit=(p,ym,hk)=>{
   pa:hd.filter(a=>a.jam_pulang&&a.jam_pulang.slice(0,5)<jp).length,
   lupa:hd.filter(a=>a.tanggal<TODAY&&(!a.jam_masuk||!a.jam_pulang)&&!/^Diinput admin/.test(a.catatan||'')).length,
   lembur:new Set(UML.filter(l=>l.pegawai_id==p.id&&l.tanggal.startsWith(ym)).map(l=>l.tanggal)).size,hk};
- o.total=Math.max(0,hk-o.cuti-o.izin-o.tk-o.tugas);return o};
+ o.total=o.v;return o};
 async function uangMakanKal(){[UMD,UMA,UML,UMU]=await Promise.all([db.list('uang_makan_harian'),db.list('absensi'),db.list('lembur'),db.cutiDisetujui()]);umRender()}
 function umRender(){
  const adm=ed(),ym=UMP,dd=umHari(ym),ps=umPeg(),hk=dd.filter(x=>!x.off).length,sc=$('.umw')?.scrollLeft||0,mp=umMap(ym),ov=new Set(UMOV);
@@ -2064,7 +2064,7 @@ function umRender(){
  <div class='card'><h3>Rekap Uang Makan Pegawai · ${BLN[+ym.slice(5)-1]} ${ym.slice(0,4)}</h3><div class='umw'><table class='umt${adm?' ed':''}'><thead>${head}</thead><tbody>${rows}</tbody></table></div>
  <div class='lgd'>${Object.values(UMK).map(c=>`<span><i class='dot' style='background:${c.c};border:1px solid ${c.t}'></i><b style='color:${c.t}'>${c.s}</b>&nbsp;${esc(c.n)}</span>`).join('')}<span><i class='dot' style='background:#F6B8C2;border:1px solid #a3162f'></i><b style='color:#a3162f'>Merah</b>&nbsp;Libur nasional</span><span><i class='dot' style='background:#FFCFA8;border:1px solid #a24a14'></i><b style='color:#a24a14'>Oranye</b>&nbsp;Cuti bersama</span><span><i class='dot' style='background:#EEEFF6;border:1px solid #c9cde0'></i>Akhir pekan</span></div>${merah}</div>
  <div class='card'><h3>Ringkasan per pegawai</h3><div class='tw'><table class='ums'><thead><tr><th>No</th><th>Nama</th>${UMC.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${sm||`<tr><td colspan='12' class='em'>Belum ada data</td></tr>`}</tbody></table></div>
- <small>Total Hari Kerja = Jml. Hari Kerja − Cuti − Izin − Tanpa Ket. − Tugas (DL dan DK). Terlambat, Pulang Awal, dan Lupa Absen dihitung otomatis dari data Absensi; Lembur dari data Lembur.</small></div>`;
+ <small>Total Hari Kerja (dasar uang makan) = jumlah sel berkode V saja; kode lain (CUTI, IZIN, TK, DL, DK, DN, dll.) tidak dihitung. Terlambat, Pulang Awal, dan Lupa Absen dihitung otomatis dari data Absensi; Lembur dari data Lembur.</small></div>`;
  const w=$('.umw');if(w)w.scrollLeft=sc}
 H.ump=v=>{if(v){UMP=v;umRender()}};H.umb=k=>{UMB=k;umRender()};
 const umSet=async(pid,s,k)=>{const e=UMD.find(r=>r.pegawai_id==pid&&r.tanggal==s);
