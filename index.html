@@ -477,7 +477,7 @@ const fld=(f,v,r)=>{
  if(f.t=='file')return`<label>${f.l}<input name="${f.k}" type="file" accept="application/pdf">${r?.file_name?`<small>Berkas saat ini: ${esc(r.file_name)}. Pilih file baru hanya jika ingin menggantinya.</small>`:''}</label>`;
  if(f.t=='dfile')return (r&&r.id)||f.nw?`<label>${f.l}<input name="${f.k}" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">${r.file_name?`<small>Berkas saat ini: ${esc(r.file_name)}. Pilih file baru hanya jika ingin menggantinya.</small>`:''}</label>`:'';
  if(f.t=='dates'&&!(r&&r.id))return`<div class="md"><b style="font-size:12px;color:#475069">${f.l}</b><small style="display:block">Klik tanggal untuk memilih. Boleh lebih dari satu dan bisa pindah bulan.</small><div class="mdh"><button type="button" class="ib" onclick="H.mm(-1)">‹</button><b id="mdt"></b><button type="button" class="ib" onclick="H.mm(1)">›</button></div><div class="mdg" id="mdg"></div><div class="mdc" id="mdc"></div><div id="mdj"></div><input type="hidden" name="${f.k}"></div>`;
- if(f.t=='edits')return`<div style="margin-bottom:12px"><b style="font-size:12px;color:#475069">${f.l}</b><small style="display:block">Centang submenu yang datanya boleh ditambah, diubah, dan dihapus. Menunya otomatis ikut terbuka. Hak edit Data Pegawai hanya untuk mengubah data (tanpa password dan peran akun, tanpa menambah atau menghapus pegawai). Cuti, Peraturan, SK Tim, dan Pengaturan tetap khusus admin.</small>${EDTREE.map(g=>`<div style="margin-top:8px"><b style="font-size:12px">${MENU.find(m=>m[0]==g)[1]}</b><div class="ck" style="margin:4px 0 0">${SUB[g].filter(s=>!EDX.includes(s[0])).map(([r,t])=>`<label><input type="checkbox" name="${f.k}" value="${r}" ${(v||[]).includes(r)?'checked':''}>${t}</label>`).join('')}</div></div>`).join('')}</div>`;
+ if(f.t=='edits')return`<div style="margin-bottom:12px"><b style="font-size:12px;color:#475069">${f.l}</b><small style="display:block">Centang submenu yang datanya boleh ditambah, diubah, dan dihapus. Menunya otomatis ikut terbuka. Hak edit Data Pegawai hanya untuk mengubah data (tanpa password dan peran akun, tanpa menambah atau menghapus pegawai). Cuti, Peraturan, SK Tim, dan Pengaturan tetap khusus admin.</small>${EDTREE.map(g=>`<div style="margin-top:8px"><b style="font-size:12px">${MENU.find(m=>m[0]==g)[1]}</b><div class="ck" style="margin:4px 0 0">${SUB[g].filter(s=>!EDX.includes(s[0])).map(([r,t])=>`<label><input type="checkbox" name="${f.k}" value="${r}" ${(v||[]).includes(r)?'checked':''}>${t}</label>`).join('')}</div></div>`).join('')}<div style="margin-top:8px"><b style="font-size:12px">Cuti</b><div class="ck" style="margin:4px 0 0"><label><input type="checkbox" name="${f.k}" value="cuti:pdf" ${(v||[]).includes('cuti:pdf')?'checked':''}>Lihat berkas PDF cuti seluruh pegawai</label></div><small style="display:block">Hanya untuk melihat dan mengunduh berkas. Menyetujui, mengubah, dan menghapus cuti pegawai lain tetap khusus admin.</small></div></div>`;
  if(f.t=='kats'){const sel=fqPisah(v),dasar=['Kepegawaian','Jam Kerja','Cuti','Disiplin','Keuangan','Umum'],semua=[...new Set([...dasar,...(CF.aturan.rows||[]).flatMap(x=>fqPisah(x.kategori)),...sel])];return`<div style="margin-bottom:12px"><b style="font-size:12px;color:#475069">${f.l}</b><div class="ck" style="margin:8px 0 0">${semua.map(k=>`<label><input type="checkbox" name="${f.k}" value="${esc(k)}" ${sel.includes(k)?'checked':''}>${esc(k)}</label>`).join('')}</div><label style="margin-top:8px">Kategori baru (opsional, pisahkan dengan titik koma)<input name="${f.k}_baru" placeholder="mis. Pengadaan; Perjalanan Dinas"></label></div>`}
  if(f.t=='menus')return`<div style="margin-bottom:12px"><b style="font-size:12px;color:#475069">${f.l}</b><div class="ck" style="margin:8px 0 0">${ROLEMENU.map(k=>`<label><input type="checkbox" name="${f.k}" value="${k}" ${(v||[]).includes(k)?'checked':''}>${MENU.find(m=>m[0]==k)[1]}</label>`).join('')}</div></div>`;
  if(f.t=='pelak'||f.t=='pegs'){const sel=(Array.isArray(r?.pegawai_ids)&&r.pegawai_ids.length?r.pegawai_ids:(r?.pegawai_id?[r.pegawai_id]:[])).map(Number);
@@ -490,7 +490,7 @@ const fld=(f,v,r)=>{
  else i=`<input name="${f.k}" type="${f.t=='dates'?'date':f.t||'text'}" value="${f.t=='password'?'':esc(v)}" ${rq} ${f.t=='number'?'step="any"':''} ${f.t=='password'?'autocomplete="new-password"':''}>`;
  return`<label>${f.l}${i}</label>`};
 async function crud(c){
- C=c;c.rows=await db.list(c.t,c.own&&!ed()?{pegawai_id:me.id}:{});if(c.load)await c.load();
+ C=c;c.rows=await db.list(c.t,c.own&&!ed()&&!(c.t=='pengajuan_cuti'&&edList().includes('cuti:pdf'))?{pegawai_id:me.id}:{});if(c.load)await c.load();
  const can=p=>p=='all'||(p=='ad'&&me.role=='admin')||(p=='a'&&ed()),cells=r=>c.cols.map(k=>k.f?k.f(r):esc(r[k.k]));
  let pg=0,qs='';const PP=20;
  const found=()=>(c.vf?c.vf(c.rows):c.rows).filter(r=>cells(r).map(polos).join(' ').toLowerCase().includes(qs.toLowerCase()));
@@ -516,7 +516,7 @@ H.s=(e,id)=>{e.preventDefault();run(async()=>{
  let tgl=null;if(c.t=='lembur'&&!id){const ds=(p.tanggal||'').split(',').filter(Boolean).sort();if(!ds.length)throw new Error('Pilih minimal satu tanggal lembur');tgl=ds.map(t=>{const[a,b,k]=H.md.jam[t]||[];if(!jamOk(a)||!jamOk(b))throw new Error(`Jam lembur tanggal ${ftgl(t)} belum lengkap atau salah (format 24 jam, mis. 16:30)`);return{tanggal:t,jam_mulai:a,jam_selesai:b,durasi_menit:dur(a,b),keterangan:(k||'').trim()||null}});p.tanggal=ds[0]}
  if(c.own&&!ed()&&!id)p.pegawai_id=me.id;
  if(c.pre2)Object.assign(p,c.pre2(p,id));
- if(c.t=='peran')p.menu=[...new Set([...p.menu,...(p.edit||[]).map(grp)])];
+ if(c.t=='peran')p.menu=[...new Set([...p.menu,...(p.edit||[]).map(k=>k=='cuti:pdf'?'cuti':grp(k)).filter(Boolean)])];
  if(c.cek)c.cek(p,id);
  if(c.t=='pengajuan_cuti')await cekCuti(p,id);
  let pid=id,baru='';
@@ -931,7 +931,7 @@ const CF={
  peran:{t:'peran',title:'Peran & Hak Akses',add:'a',edit:'a',del:'a',nodel:r=>r.bawaan,pre:()=>({menu:[],edit:[]}),
   top:()=>`<div class="card"><small>Admin selalu bisa membuka semua menu. Di sini Anda mengatur menu apa saja yang boleh dibuka akun pegawai pada setiap peran. Dashboard serta Pengaturan (profil dan password) selalu bisa dibuka. Peran bawaan dipakai akun yang belum diberi peran.</small></div>`,
   fields:[{k:'nama',l:'Nama peran',r:1},{k:'menu',l:'Menu yang boleh dibuka',t:'menus'},{k:'edit',l:'Hak edit per submenu',t:'edits'}],
-  cols:[{k:'nama',l:'Peran'},{l:'Menu yang boleh dibuka',f:r=>esc((r.menu||[]).map(k=>MENU.find(m=>m[0]==k)?.[1]||k).join(', ')||'-')},{l:'Hak edit',f:r=>esc((r.edit||[]).map(k=>SUB[grp(k)]?.find(s=>s[0]==k)?.[1]||k).join(', ')||'-')},{l:'Jumlah akun',f:r=>S.peg.filter(p=>p.peran_id==r.id||(r.bawaan&&!p.peran_id)).length}]},
+  cols:[{k:'nama',l:'Peran'},{l:'Menu yang boleh dibuka',f:r=>esc((r.menu||[]).map(k=>MENU.find(m=>m[0]==k)?.[1]||k).join(', ')||'-')},{l:'Hak edit',f:r=>esc((r.edit||[]).map(k=>k=='cuti:pdf'?'Cuti · Lihat PDF':SUB[grp(k)]?.find(s=>s[0]==k)?.[1]||k).join(', ')||'-')},{l:'Jumlah akun',f:r=>S.peg.filter(p=>p.peran_id==r.id||(r.bawaan&&!p.peran_id)).length}]},
  akun:{t:'pegawai',title:'Akun Pegawai',add:'a',edit:'a',pre:()=>({status:'Aktif'}),pre2:(p,id)=>id?{}:{saldo_cuti:S.set.jatah_cuti},
   top:()=>`<div class="card"><small>Buat akun agar pegawai bisa masuk. Username = NIP. Isi password awal, pilih peran, lalu minta pegawai menggantinya di menu Pengaturan setelah masuk. Status Nonaktif langsung memutus akses pegawai. Klik ikon mata untuk melihat password. Tulisan “belum tercatat” berarti password dibuat sebelum fitur ini; isi password baru lewat tombol ubah.</small></div>`,
   fields:[{k:'nip',l:'Username (NIP)',r:1},{k:'nama',l:'Nama lengkap',r:1},{k:'jabatan',l:'Jabatan'},{k:'password_hash',l:'Password, minimal 6 karakter (kosongkan jika tidak diubah)',t:'password',r:1},{k:'peran_id',l:'Peran akun',t:'number',o:()=>[['','- Peran bawaan -'],...(S.peran||[]).map(r=>[r.id,r.nama])]},{k:'status',l:'Status akun',o:op(['Aktif','Nonaktif'])},SKFLD],
@@ -943,7 +943,7 @@ const CF={
   top:()=>absTabs()+absFil()+(ed()?`<div class="card bar"><div><h3>Rekap presensi</h3><small>Unggah file Excel hasil ekspor e-presensi (.xlsx)</small></div><label class='btn'>${I('upload')} Upload presensi<input type='file' accept='.xlsx,.xls,.csv' hidden onchange='H.upa(this)'></label></div>`:`<div class="card bar"><div><h3>Absen hari ini</h3><small>${fmtD(TODAY)} · Jam kerja ${S.set.jam_masuk.slice(0,5)}–${S.set.jam_pulang.slice(0,5)} · flexi sampai ${batasMasuk()}</small></div><div class="bar" style="margin:0"><select id="tipe" aria-label="Tipe absen" style="width:auto;margin:0"><option>WFO</option><option>WFH</option><option>WFA</option><option>Dinas</option></select><button class="btn" onclick="H.abs('in')">${I('check')} Absen masuk</button> <button class="btn g" onclick="H.abs('out')">${I('logout')} Absen pulang</button></div></div>`),
   fields:[PEG,{k:'tanggal',l:'Tanggal',t:'date',r:1},{k:'jam_masuk',l:'Jam masuk',t:'time'},{k:'jam_pulang',l:'Jam pulang',t:'time'},{k:'tipe_absen',l:'Tipe absen',o:op(['WFO','WFH','WFA','Dinas','Cuti','-'])},{k:'status',l:'Status',o:op(['hadir','terlambat','izin','cuti','alpa'])},{k:'catatan',l:'Catatan'}],
   cols:[{l:'Tanggal',f:r=>fmtD(r.tanggal)},{l:'Hari',f:r=>hariKet(r.tanggal)},PC,{l:'Masuk',f:r=>r.jam_masuk?.slice(0,5)||'-'},{l:'Pulang',f:r=>r.jam_pulang?.slice(0,5)||'-'},{k:'tipe_absen',l:'Tipe'},{l:'Status',f:r=>bd(r.status)},{k:'catatan',l:'Catatan'}]},
- cuti:{t:'pengajuan_cuti',title:'Cuti',bucket:'cuti',opt:1,vf:rs=>rs.filter(r=>!FS||r.status==FS),own:1,add:'all',edit:'all',del:'all',lock:r=>me.role!='admin'&&r.status!='pending',
+ cuti:{t:'pengajuan_cuti',title:'Cuti',bucket:'cuti',opt:1,vf:rs=>rs.filter(r=>!FS||r.status==FS),own:1,add:'all',edit:'all',del:'all',lock:r=>me.role!='admin'&&(r.status!='pending'||r.pegawai_id!=me.id),
   top:()=>`${me.role=='admin'?'':`<div class="card"><small>Sisa cuti tahunan</small><h2>${me.saldo_cuti} hari</h2></div>`}<div class="card bar no-print"><small>Tampilkan</small><div class="brush" style="margin:0">${[['','Semua'],['pending','Menunggu'],['disetujui','Disetujui'],['ditolak','Ditolak']].map(([k,t])=>`<button type="button" class="${FS==k?'on':''}" onclick="nav('cuti:${k}')">${t}</button>`).join('')}</div></div>`,
   pre2:(p,id)=>id?{}:{status:'pending'},
   acts:r=>(r.file_path?`<button class="ib" title="Lihat PDF" onclick="H.pv(${r.id})">${I('eye')}</button><button class="ib" title="Unduh PDF" onclick="H.dl2(${r.id})">${I('download')}</button>`:'')+(me.role=='admin'&&r.status=='pending'?`<button class="ib ok" title="Setujui" onclick="H.ap(${r.id},1)">${I('check')}</button><button class="ib no" title="Tolak" onclick="H.ap(${r.id},0)">${I('x')}</button>`:''),
@@ -975,7 +975,7 @@ const CF={
  oshadir:{t:'kehadiran_outsourcing',title:'Kehadiran Outsourcing',own:1,add:'a',edit:'a',del:'a',vf:rs=>kvf(gabungHadir(rs,JC)),lock:r=>r.dariCuti,top:()=>kTop(),pre:()=>({status:'hadir',tanggal:TODAY}),
   pre2:(p,id)=>({menit_telat:telat(S.peg.find(x=>x.id==p.pegawai_id),p.tanggal,p.jam_masuk),durasi_menit:p.jam_masuk&&p.jam_pulang?dur(p.jam_masuk,p.jam_pulang):0,...(id?{}:{sumber:'manual'})}),
   fields:[PEGOS,{k:'tanggal',l:'Tanggal',t:'date',r:1},{k:'jam_masuk',l:'Jam masuk',t:'time'},{k:'jam_pulang',l:'Jam pulang',t:'time'},{k:'status',l:'Status',o:()=>KS.map(k=>[k,k=='libur'?'OFF':k])},{k:'catatan',l:'Catatan'}],
-  cols:[{l:'Tanggal',f:r=>`${HARI[new Date(r.tanggal+'T00:00').getDay()]}, ${fmtD(r.tanggal)}`},PC,{l:'Masuk',f:r=>r.jam_masuk?.slice(0,5)||'-'},{l:'Pulang',f:r=>r.jam_pulang?.slice(0,5)||'-'},{l:'Telat',f:r=>r.menit_telat?r.menit_telat+' mnt':'-'},{l:'Durasi',f:r=>r.durasi_menit?fmtDur(r.durasi_menit):'-'},{l:'Status',f:r=>stBd(r.status)},{k:'catatan',l:'Catatan'}]},
+  cols:[{l:'Tanggal',f:r=>`${HARI[new Date(r.tanggal+'T00:00').getDay()]}, ${fmtD(r.tanggal)}`},PC,{l:'Masuk',f:r=>r.jam_masuk?.slice(0,5)||'-'},{l:'Pulang',f:r=>r.jam_pulang?.slice(0,5)||'-'},{l:'Telat',f:r=>r.menit_telat?r.menit_telat+' mnt':'-'},{l:'Durasi',f:r=>r.durasi_menit?fmtDur(r.durasi_menit):'-'},{l:'Radius dari kantor',f:r=>{const rad=+S.set.radius_meter||100,jk=(v,l)=>v==null?'':`<div style="white-space:nowrap"><small>${l}</small> <b style="color:${v>rad?'#c0314b':'#16804f'}">${v} m</b></div>`;return jk(r.jarak_masuk,'Masuk')+jk(r.jarak_pulang,'Pulang')||'-'}},{l:'Status',f:r=>stBd(r.status)},{k:'catatan',l:'Catatan'}]},
  sktim:{t:'sk_tim',title:'SK Tim Kerja',bucket:'sktim',add:'a',edit:'a',del:'a',pre:()=>({tahun:new Date().getFullYear()}),
   top:()=>`<div class="card"><small>${me.role=='admin'?'Klik Tambah untuk mengunggah SK Tim Kerja dalam bentuk PDF. Ukuran maksimal 20 MB.':'Klik ikon mata untuk melihat SK, atau ikon unduh untuk menyimpan PDF-nya.'} Kolom cari bisa dipakai untuk mencari nama pegawai atau nama tim.</small></div>`,
   acts:r=>r.file_path?`<button class="ib" title="Lihat PDF" onclick="H.pv(${r.id})">${I('eye')}</button><button class="ib" title="Unduh PDF" onclick="H.dl2(${r.id})">${I('download')}</button>`:'',
@@ -1212,7 +1212,7 @@ let DRGS=null,DRGT=null,CHTS=null;
 const dragInit=()=>{
  if(!me||me.role!='admin'||!S.peg?.length)return;
  const mp=new Map();S.peg.forEach(p=>{const k=nm(p.nama);if(k){if(!mp.has(k))mp.set(k,[]);mp.get(k).push(p)}});
- document.querySelectorAll('#v table').forEach(t=>{
+ document.querySelectorAll('#v table:not([data-nodrag])').forEach(t=>{
   const rows=[...t.tBodies].flatMap(b=>[...b.rows]),hit=[],used=new Set();
   rows.forEach(r=>{let c=null;for(const td of [...r.cells].slice(0,4)){const l=mp.get(nm(td.textContent));if(l){c=l;break}}
    if(!c)return;const tx=r.textContent.toLowerCase();
@@ -1243,6 +1243,89 @@ document.addEventListener('mouseover',e=>{const c=e.target.closest?.('td,th'),t=
  if(CHTS&&CHTS.c===c)return;if(CHTS)CHTS.forEach(x=>x.classList.remove('ch'));
  const n=c.parentNode.cells.length,els=[...t.rows].filter(r=>r.cells.length==n).map(r=>r.cells[c.cellIndex]).filter(x=>x&&x!==c&&x.colSpan==1&&x.rowSpan==1);
  els.forEach(x=>x.classList.add('ch'));els.c=c;CHTS=els});
+
+// ===== BEST EMPLOYEE: Ketua Tim menilai anggota fungsinya tiap bulan, mengusulkan satu orang per triwulan, Kepala Unit memilih dari usulan =====
+const BEN=[['Sangat Baik',5],['Baik',4],['Cukup',3],['Kurang',2],['Sangat Kurang',1]];
+const BE={y:+TODAY.slice(0,4),m:+TODAY.slice(5,7),d:null};
+const BEB=()=>`${BE.y}-${pad(BE.m)}`,BEQ=()=>Math.ceil(BE.m/3),BEP=()=>`${BE.y}-T${BEQ()}`,BEL=(y,q)=>`Triwulan ${['I','II','III','IV'][q-1]} ${y}`,beMs=()=>[1,2,3].map(i=>`${BE.y}-${pad((BEQ()-1)*3+i)}`);
+const BEI='background:#f3f4f9;border-radius:10px;padding:10px 12px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:10px';
+const beKepala=p=>{const j=String(p?.jabatan||'').toLowerCase();return j.includes('kepala balai')||(j.startsWith('kepala ')&&!/(sub|bagian|seksi|tata usaha|unit|kelompok)/.test(j))};
+const BEF=['Pemeriksaan','Sertifikasi','Pengujian','Penindakan','Infokom','Tata Usaha'];let BEKM=[];
+const beTU=()=>S.peg.find(p=>p.status=='Aktif'&&/kepala\s+sub\s*bagian\s+tata\s+usaha/i.test(p.jabatan||''))?.id??null,
+ beMap=rows=>BEF.map(f=>({fungsi:f,pegawai_id:rows.find(x=>x.fungsi==f)?.pegawai_id??(f=='Tata Usaha'?beTU():null)})).filter(x=>x.pegawai_id!=null),
+ beKf=id=>BEKM.filter(x=>x.pegawai_id==id).map(x=>x.fungsi).join(', '),beKt=id=>BEKM.some(x=>x.pegawai_id==id);
+const beKartu=(p,cur,fg)=>`<div class="card"><b>${esc(p.nama)}</b>${fg?` <small>· ${esc(fg)}</small>`:''}${BEN.map(([l,v])=>`<label style="display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer"><input type="radio" name="n${p.id}"${cur==v?' checked':''} onchange="H.bnil(${p.id},${v})"> ${l} <small style="color:#6b7391">(${v*20})</small></label>`).join('')}${cur?`<small><a style="cursor:pointer;text-decoration:underline" onclick="H.bnil(${p.id},null)">Kosongkan pilihan</a></small>`:''}</div>`;
+const bePert=f=>{const m=document.querySelector('main'),a=m?m.scrollTop:0,b=scrollY;f();if(m)m.scrollTop=a;scrollTo(0,b)};
+async function beMuat(){
+ if(viaRpc())return rpc('simpeg_best_baca',{p_token:token,p_bulan:BEB()});
+ let fg,nl,pil,kt;
+ if(IS_PREVIEW){M.best_fungsi??=[];M.best_nilai??=[];M.best_pilihan??=[];M.best_katim??=[];fg=M.best_fungsi;nl=M.best_nilai;pil=M.best_pilihan;kt=M.best_katim}
+ else[fg,nl,pil,kt]=await Promise.all([db.list('best_fungsi'),db.list('best_nilai'),db.list('best_pilihan'),db.list('best_katim')]);
+ const adm=me.role=='admin',map=beMap(kt),kat=map.some(x=>x.pegawai_id==me.id),kep=IS_PREVIEW?beKepala(me):false,pl=pil.filter(x=>x.periode==BEP()),ms=beMs(),
+  mine=map.filter(x=>x.pegawai_id==me.id).map(x=>x.fungsi),af=kat?fg.filter(x=>mine.includes(x.fungsi)&&x.pegawai_id!=me.id):[],nom=new Set(pl.filter(x=>x.tahap==1).map(x=>x.terpilih_id));
+ BEKM=map;
+ return{admin:adm,katim:kat,kepala:kep,katim_map:adm||kep?map:[],katim_ids:adm||kep?[...new Set(map.map(x=>x.pegawai_id))]:[],fungsi:adm||kep?fg.map(x=>({pegawai_id:x.pegawai_id,fungsi:x.fungsi})):[],
+  saya:{fungsi:mine,anggota:[...new Set(af.map(x=>x.pegawai_id))],anggota_fungsi:af.map(x=>({pegawai_id:x.pegawai_id,fungsi:x.fungsi}))},
+  nilai:nl.filter(x=>ms.includes(x.periode)&&(adm||(kat&&x.penilai_id==me.id)||(kep&&(nom.has(x.pegawai_id)||x.penilai_id==me.id)))),
+  pilihan:adm?pl:pl.filter(x=>x.pemilih_id==me.id||(kep&&x.tahap==1)),pemenang:pl.filter(x=>x.tahap==2).slice(-1)[0]?.terpilih_id??null}}
+async function beNilai(id,v){
+ if(viaRpc())return rpc('simpeg_best_nilai',{p_token:token,p_bulan:BEB(),p_pegawai:id,p_nilai:v});
+ if(!IS_PREVIEW)throw new Error('Penilaian dilakukan dari akun Ketua Tim');
+ M.best_nilai=M.best_nilai.filter(x=>!(x.periode==BEB()&&x.pegawai_id==id&&x.penilai_id==me.id));
+ if(v!=null)M.best_nilai.push({id:Date.now(),periode:BEB(),pegawai_id:id,penilai_id:me.id,nilai:v})}
+async function beSimpan(tahap,id){
+ const per=BEP();
+ if(viaRpc())return rpc('simpeg_best_pilih',{p_token:token,p_periode:per,p_tahap:tahap,p_terpilih:id});
+ if(!IS_PREVIEW)throw new Error('Pemilihan dilakukan dari akun Ketua Tim atau Kepala Unit');
+ M.best_pilihan=M.best_pilihan.filter(x=>!(x.periode==per&&x.tahap==tahap&&x.pemilih_id==me.id));
+ if(id!=null)M.best_pilihan.push({id:Date.now(),periode:per,tahap,pemilih_id:me.id,terpilih_id:id});
+ if(tahap==1)M.best_pilihan=M.best_pilihan.filter(x=>!(x.periode==per&&x.tahap==2&&!beKt(x.terpilih_id)&&!M.best_pilihan.some(y=>y.periode==per&&y.tahap==1&&y.terpilih_id==x.terpilih_id)))}
+async function beFungsi(list){
+ if(viaRpc())return rpc('simpeg_best_fungsi_simpan',{p_token:token,p_data:list});
+ if(IS_PREVIEW){M.best_fungsi=(M.best_fungsi||[]).filter(x=>!list.some(l=>l.id==x.pegawai_id)).concat(list.flatMap(l=>l.fungsi.map((f,i)=>({id:Date.now()+l.id*10+i,pegawai_id:l.id,fungsi:f}))));return}
+ const ada=await db.list('best_fungsi');
+ for(const l of list){for(const e of ada.filter(x=>x.pegawai_id==l.id&&!l.fungsi.includes(x.fungsi)))await db.del('best_fungsi',e.id);for(const f of l.fungsi)if(!ada.some(x=>x.pegawai_id==l.id&&x.fungsi==f))await db.add('best_fungsi',{pegawai_id:l.id,fungsi:f})}}
+async function beKatimSimpan(list){
+ if(viaRpc())return rpc('simpeg_best_katim_simpan',{p_token:token,p_data:list});
+ if(!IS_PREVIEW)throw new Error('Pengaturan Ketua Tim dilakukan dari akun admin');
+ M.best_katim=list.filter(x=>x.pegawai_id).map(x=>({id:Date.now()+x.pegawai_id,fungsi:x.fungsi,pegawai_id:x.pegawai_id}))}
+async function beKatimView(){
+ const d=await beMuat(),ps=S.peg.filter(p=>p.status=='Aktif'&&p.status_kepegawaian!='Outsourcing').sort((a,b)=>a.nama.localeCompare(b.nama)),mp=new Map((d.katim_map||[]).map(x=>[x.fungsi,x.pegawai_id])),tu=beTU();
+ $('#v').innerHTML=`<div class="card"><h3>Ketua Tim Best Employee</h3><small>Pilih Ketua Tim untuk tiap fungsi. Ketua Tim menilai pegawai yang fungsinya sama, dan satu orang boleh menjadi Ketua Tim lebih dari satu fungsi. Untuk Tata Usaha, bila tidak dipilih otomatis Kepala Subbagian Tata Usaha${tu?` (${esc(pn(tu))})`:''}. Fungsi tiap pegawai diatur di menu Best Employee.</small>${BEF.map(f=>`<label>${f}<select data-kt="${f}"><option value="">${f=='Tata Usaha'?'Otomatis (Kepala Subbagian Tata Usaha)':'— Belum dipilih —'}</option>${ps.map(p=>`<option value="${p.id}"${mp.get(f)==p.id?' selected':''}>${esc(p.nama)}${p.jabatan?' · '+esc(p.jabatan):''}</option>`).join('')}</select></label>`).join('')}<div class="bar" style="margin-top:12px"><span></span><button class="btn" onclick="H.bkt()">Simpan</button></div></div>`}
+H.bkt=()=>run(async()=>{const tu=beTU(),list=[...document.querySelectorAll('[data-kt]')].map(e=>({fungsi:e.dataset.kt,pegawai_id:e.value&&!(e.dataset.kt=='Tata Usaha'&&+e.value==tu)?+e.value:null}));await beKatimSimpan(list);toast('Ketua Tim disimpan');await beKatimView()});
+async function bestEmp(){BE.d=await beMuat();if(BE.d.katim_map?.length)BEKM=BE.d.katim_map;bePert(beRender)}
+function beRender(){
+ const d=BE.d,q=BEQ(),pj=id=>S.peg.find(p=>p.id==id)?.jabatan||'',row=(id,sub,aksi)=>`<div style="${BEI}"><div style="min-width:0"><b>${esc(pn(id))}</b><br><small>${esc(sub??pj(id))}</small></div>${aksi||''}</div>`,
+  rata=(id,pen)=>{const a=d.nilai.filter(x=>x.pegawai_id==id&&(pen==null||x.penilai_id==pen));return a.length?{r:a.reduce((t,x)=>t+x.nilai,0)/a.length,n:a.length}:null},
+  ket=r=>r?`Rata-rata ${(r.r*20).toFixed(1)} dari ${r.n} penilaian`:'Belum ada penilaian',yrs=[...new Set([+TODAY.slice(0,4),BE.y,+TODAY.slice(0,4)-1])].sort((a,b)=>b-a);
+ let h=`<div class="card"><div class="bar"><h3 style="margin:0">Best Employee · ${BLN[BE.m-1]} ${BE.y}</h3><div><select onchange="H.bper('m',this.value)">${BLN.map((n,i)=>`<option value="${i+1}"${i+1==BE.m?' selected':''}>${n}</option>`).join('')}</select> <select onchange="H.bper('y',this.value)">${yrs.map(y=>`<option${y==BE.y?' selected':''}>${y}</option>`).join('')}</select></div></div><small>Skala nilai: Sangat Baik 100, Baik 80, Cukup 60, Kurang 40, Sangat Kurang 20. Ketua Tim menilai anggota fungsinya, pimpinan menilai Ketua Tim. Usulan dan pilihan akhir dilakukan per triwulan (${BEL(BE.y,q)}).</small></div>`;
+ h+=`<div class="card"><h3>Best Employee ${BEL(BE.y,q)}</h3>${d.pemenang?row(d.pemenang,pj(d.pemenang)):'<small>Belum ditetapkan oleh Kepala Unit.</small>'}</div>`;
+ if(d.katim){const ag=S.peg.filter(p=>d.saya.anggota.includes(p.id)&&p.status=='Aktif'),fg=(d.saya.fungsi||[]).join(', '),cur1=d.pilihan.find(x=>x.tahap==1&&x.pemilih_id==me.id)?.terpilih_id;
+  h+=`<div class="card" style="border-top:6px solid #c9524f"><h3 style="margin:0 0 6px">Penilaian anggota tim ${esc(fg||'-')} (periode ${BLN[BE.m-1]})</h3><small>${fg?`Hanya Tim ${esc(fg)} yang dapat menilai anggotanya.`:'Admin belum menetapkan fungsi Anda.'}</small></div>`;
+  ag.forEach(p=>{h+=beKartu(p,d.nilai.find(x=>x.pegawai_id==p.id&&x.penilai_id==me.id&&x.periode==BEB())?.nilai,'Fungsi '+d.saya.anggota_fungsi.filter(z=>z.pegawai_id==p.id).map(z=>z.fungsi).join(', '))});
+  if(fg&&!ag.length)h+=`<div class="card"><small>Belum ada anggota lain pada fungsi ${esc(fg)}.</small></div>`;
+  if(ag.length)h+=`<div class="card"><h3>Usulan Best Employee ${BEL(BE.y,q)}</h3><small>Urut berdasarkan rata-rata penilaian triwulan ini. Usulkan satu orang kepada Kepala Unit.</small>${[...ag].sort((a,b)=>(rata(b.id,me.id)?.r??0)-(rata(a.id,me.id)?.r??0)).map(p=>row(p.id,ket(rata(p.id,me.id)),`<button class="btn${p.id==cur1?'':' g'}" onclick="H.bpil(1,${p.id==cur1?'null':p.id})">${p.id==cur1?'✓ Diusulkan (batalkan)':'Usulkan'}</button>`)).join('')}</div>`}
+ if(d.kepala){const fm=new Map(d.fungsi.map(x=>[x.pegawai_id,x.fungsi])),kts=d.katim_ids.map(id=>S.peg.find(p=>p.id==id)).filter(p=>p&&p.status=='Aktif'),us=d.pilihan.filter(x=>x.tahap==1),cur=d.pilihan.find(x=>x.tahap==2&&x.pemilih_id==me.id)?.terpilih_id;
+  h+=`<div class="card" style="border-top:6px solid #c9524f"><h3 style="margin:0 0 6px">Penilaian Ketua Tim (periode ${BLN[BE.m-1]})</h3><small>Pimpinan menilai tiap Ketua Tim. Setiap Ketua Tim menilai anggota fungsinya sendiri.</small></div>`;
+  kts.forEach(p=>{h+=beKartu(p,d.nilai.find(x=>x.pegawai_id==p.id&&x.penilai_id==me.id&&x.periode==BEB())?.nilai,'Ketua Tim '+(beKf(p.id)||'-'))});
+  if(!kts.length)h+=`<div class="card"><small>Belum ada akun berperan "Ketua Tim".</small></div>`;
+  const cn=[...us.map(x=>({id:x.terpilih_id,sub:`Diusulkan oleh ${pn(x.pemilih_id)} (Ketua Tim ${beKf(x.pemilih_id)||'-'}) · ${ket(rata(x.terpilih_id))}`})),...kts.filter(p=>!us.some(x=>x.terpilih_id==p.id)).map(p=>({id:p.id,sub:`Ketua Tim ${beKf(p.id)||'-'} · penilaian pimpinan: ${ket(rata(p.id,me.id))}`}))];
+  h+=`<div class="card"><h3>Pilih Best Employee ${BEL(BE.y,q)}</h3><small>Calon: pegawai yang diusulkan Ketua Tim tiap fungsi dan para Ketua Tim.</small>${cn.length?cn.map(c=>row(c.id,c.sub,`<button class="btn${c.id==cur?'':' g'}" onclick="H.bpil(2,${c.id==cur?'null':c.id})">${c.id==cur?'✓ Terpilih (batalkan)':'Pilih'}</button>`)).join(''):'<small>Belum ada calon.</small>'}</div>`}
+ if(d.admin){const fm=new Map(d.fungsi.map(x=>[x.pegawai_id,x.fungsi])),fl=[...new Set(d.fungsi.map(x=>x.fungsi))].sort(),ps=S.peg.filter(p=>p.status=='Aktif'&&p.status_kepegawaian!='Outsourcing');
+  const rb=d.katim_ids.map(k=>{const f=beKf(k),fl2=BEKM.filter(x=>x.pegawai_id==k).map(x=>x.fungsi),ids=[...new Set(d.fungsi.filter(z=>fl2.includes(z.fungsi)&&z.pegawai_id!=k).map(z=>z.pegawai_id))],dn=ids.filter(id=>d.nilai.some(x=>x.pegawai_id==id&&x.penilai_id==k&&x.periode==BEB())).length,u=d.pilihan.find(x=>x.tahap==1&&x.pemilih_id==k)?.terpilih_id;
+   return`<tr><td><b>${esc(pn(k))}</b></td><td>${f?esc(f):'<small>Belum diatur</small>'}</td><td>${dn} dari ${ids.length} dinilai</td><td>${d.nilai.some(x=>x.pegawai_id==k&&x.periode==BEB())?'Sudah':'<small>Belum</small>'}</td><td>${u?esc(pn(u)):'<small>Belum mengusulkan</small>'}</td></tr>`}).join('');
+  h+=`<div class="card"><h3>Ketua Tim · ${BLN[BE.m-1]} ${BE.y}</h3>${rb?`<div class="tw"><table data-nodrag><thead><tr><th>Ketua Tim</th><th>Fungsi</th><th>Penilaian bulan ini</th><th>Dinilai pimpinan</th><th>Usulan ${BEL(BE.y,q)}</th></tr></thead><tbody>${rb}</tbody></table></div>`:'<small>Belum ada Ketua Tim. Pilih Ketua Tim tiap fungsi di Pengaturan › Ketua Tim Best Employee.</small>'}</div>`;
+  h+=`<div class="card"><div class="bar"><h3 style="margin:0">Fungsi pegawai</h3><button class="btn" onclick="H.bfs()">Simpan fungsi</button></div><small>Centang fungsi tiap pegawai (boleh lebih dari satu). Ketua Tim hanya menilai pegawai yang fungsinya sama dengan fungsi yang dipegangnya.</small><div class="tw"><table data-nodrag><thead><tr><th>Nama</th><th>Jabatan</th><th>Fungsi</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p.nama)}</td><td>${esc(p.jabatan||'')}</td><td>${BEF.map(f=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:0 10px 0 0;white-space:nowrap"><input type="checkbox" data-fg="${p.id}" value="${f}"${d.fungsi.some(z=>z.pegawai_id==p.id&&z.fungsi==f)?' checked':''} style="width:auto;margin:0"> ${f}</label>`).join('')}</td></tr>`).join('')}</tbody></table></div></div>`}
+ if(!d.admin&&!d.katim&&!d.kepala)h+=`<div class="card"><small>Ketua Tim menilai anggota fungsinya, pimpinan menilai Ketua Tim, dan pilihan akhir oleh Kepala Unit.</small></div>`;
+ $('#v').innerHTML=h}
+H.bper=(k,v)=>{BE[k]=+v;run(bestEmp)};
+H.bnil=(id,v)=>run(async()=>{try{await beNilai(id,v)}catch(e){bePert(beRender);throw e}
+ const b=BEB();BE.d.nilai=BE.d.nilai.filter(x=>!(x.pegawai_id==id&&x.penilai_id==me.id&&x.periode==b));if(v!=null)BE.d.nilai.push({periode:b,pegawai_id:id,penilai_id:me.id,nilai:v});bePert(beRender)});
+H.bpil=(t,id)=>run(async()=>{await beSimpan(t,id);toast('Pilihan disimpan');await bestEmp()});
+H.bfs=()=>run(async()=>{const cur=new Map(),nw=new Map();BE.d.fungsi.forEach(x=>cur.set(x.pegawai_id,[...(cur.get(x.pegawai_id)||[]),x.fungsi]));
+ document.querySelectorAll('[data-fg]').forEach(i=>{const id=+i.dataset.fg;if(!nw.has(id))nw.set(id,[]);if(i.checked)nw.get(id).push(i.value)});
+ const list=[...nw].filter(([id,a])=>[...(cur.get(id)||[])].sort().join('|')!=[...a].sort().join('|')).map(([id,a])=>({id,fungsi:a}));
+ if(!list.length)return toast('Tidak ada perubahan');await beFungsi(list);toast('Fungsi pegawai disimpan');await bestEmp()});
 
 // ===== KALENDER KERJA =====
 const bdKal=j=>j=='libur'?'<span class="bd">Libur</span>':bd(j);
@@ -2258,6 +2341,7 @@ async function sett(bag){
  if(bag=='unit'&&adm)return crud(CF.unit);
  if(bag=='drive'&&adm)return driveMgr();
  if(bag=='peran'&&adm)return crud(CF.peran);
+ if(bag=='katim'&&adm)return beKatimView();
  if(bag=='akun'&&adm){S.sandi={};await run(async()=>{S.sandi=Object.fromEntries((await db.list('simpeg_sandi')).map(x=>[x.pegawai_id,x.sandi]))});return crud(CF.akun)}
  if(bag=='kerja'&&adm){$('#v').innerHTML=`<div class="card"><h3>Pengaturan kerja</h3><form onsubmit="H.st(event);return false"><label>Jam masuk<input type="time" name="jam_masuk" value="${s.jam_masuk.slice(0,5)}"></label><label>Jam pulang<input type="time" name="jam_pulang" value="${s.jam_pulang.slice(0,5)}"></label><label>Toleransi flexi time PNS/PPPK (menit)<input type="number" name="toleransi_menit" min="0" max="180" required value="${s.toleransi_menit??30}"></label><label>Jatah cuti tahunan (hari)<input type="number" name="jatah_cuti" value="${s.jatah_cuti}"></label><label>Hari kerja per minggu<select name="hari_kerja"><option value="5">5 hari (Sen–Jum)</option><option value="6" ${s.hari_kerja==6?'selected':''}>6 hari (Sen–Sab)</option></select></label><label>Zona waktu (jam absen)<select name="zona_waktu">${[['Asia/Jakarta','WIB'],['Asia/Makassar','WITA'],['Asia/Jayapura','WIT']].map(([v,l])=>`<option value="${v}" ${(s.zona_waktu||'Asia/Makassar')==v?'selected':''}>${l}</option>`).join('')}</select></label><h4>Tarif uang makan per hari</h4><label>Golongan II (Rp)<input type="number" name="tarif_makan_ii" min="0" value="${+s.tarif_makan_ii||35000}"></label><label>Golongan III (Rp)<input type="number" name="tarif_makan_iii" min="0" value="${+s.tarif_makan_iii||37000}"></label><label>Golongan IV (Rp)<input type="number" name="tarif_makan_iv" min="0" value="${+s.tarif_makan_iv||41000}"></label><h4>Jam jaga security</h4><small>Jam mulai dipakai untuk menghitung keterlambatan petugas security pada Kehadiran Outsourcing.</small>${Object.keys(JS_DEF).map(k=>`<div class="g2" style="gap:12px"><label>${SHIFT[k]} (${k}) · mulai<input type="time" name="js_${k}_a" value="${jamSec(k)[0]}" required></label><label>selesai<input type="time" name="js_${k}_b" value="${jamSec(k)[1]}" required></label></div>`).join('')}<label>Nama instansi (dokumen)<input name="instansi" value="${esc(s.instansi||'')}"></label><label>Kota (tanda tangan dokumen)<input name="kota" value="${esc(s.kota||'')}"></label><label>Nama pejabat penandatangan<input name="pejabat_nama" value="${esc(s.pejabat_nama||'')}"></label><label>NIP pejabat<input name="pejabat_nip" value="${esc(s.pejabat_nip||'')}"></label><label>Jabatan pejabat<input name="pejabat_jabatan" value="${esc(s.pejabat_jabatan||'')}"></label><button class="btn">Simpan pengaturan</button></form><h4>Awal tahun</h4><button class="btn g" onclick="H.rs()">Reset saldo cuti pegawai aktif</button></div><div class="card"><h3>Penyimpanan berkas (Google Drive)</h3><small>Isi untuk menyimpan upload berkas baru (peraturan, SK Tim, data dukung lembur, kwitansi) di Google Drive, bukan di Supabase. Kosongkan untuk kembali memakai Supabase. Berkas lama tidak dipindahkan. Kode script ada di file <b>drive-script.gs</b>.</small><form onsubmit="H.gdSimpan(event);return false" style="margin-top:10px"><label>URL Web App (Apps Script)<input name="drive_url" value="${esc(s.drive_url||'')}" placeholder="https://script.google.com/macros/s/.../exec"></label><label>Kunci rahasia (sama dengan SECRET di script)<input name="drive_secret" type="password" value="${esc(s.drive_secret||'')}" autocomplete="off"></label><button class="btn">Simpan &amp; tes koneksi</button> <span class="bd ${driveOn()?'ok':'wn'}">${driveOn()?'Aktif':'Belum aktif'}</span></form></div>`;return}
  $('#v').innerHTML=`<div class="card"><h3>Profil</h3><div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">${me.foto?`<img src="${me.foto}" alt="" style="width:84px;height:84px;border-radius:50%;object-fit:cover">`:`<div class="av" style="width:84px;height:84px;font-size:32px">${esc((me.nama||'?')[0])}</div>`}<div><input type="file" id="fp" accept="image/*" hidden onchange="H.foto(this)"><button type="button" class="btn g" onclick="document.getElementById('fp').click()">${me.foto?'Ganti foto':'Unggah foto'}</button>${me.foto?` <button type="button" class="btn g" onclick="H.fotoDel()">Hapus foto</button>`:''}<br><small>Foto dipotong persegi dan dikecilkan otomatis. Tampil di pojok kanan atas.</small></div></div><p><b>${esc(me.nama)}</b><br><small>${adm?esc(me.email||'Administrator'):esc(me.jabatan||'')+' · NIP '+esc(me.nip)}</small></p>${adm?'':`<div class="tw"><table><tbody>${[['Unit kerja',S.unit.find(u=>u.id==me.unit_id)?.nama],['Pangkat / Golongan',[me.pangkat,me.golongan].filter(Boolean).join(' · ')],['Sisa cuti',me.saldo_cuti+' hari']].map(([a,b])=>`<tr><td>${a}</td><td>${esc(b||'-')}</td></tr>`).join('')}</tbody></table></div>`}<h4>Ganti password</h4><form onsubmit="H.pw(event);return false">${adm?'':'<label>Password lama<input name="o" type="password" required autocomplete="current-password"></label>'}<label>Password baru<input name="p" type="password" minlength="6" required></label>${adm?'':'<p class="lv" style="font-weight:500">Password pegawai dapat dilihat oleh admin. Jangan pakai password yang sama dengan email, bank, atau akun lain.</p>'}<button class="btn">Simpan password</button></form></div>`;
@@ -2438,7 +2522,7 @@ async function srDocx(){
  if(SR.kop=='1')fs.push(['word/media/kop.jpg',b64u(KOPIMG.split(',')[1])]);if(SR.bdr=='1')fs.push(['word/media/bord.png',b64u(BORDERIMG.split(',')[1])]);return zipTulis(fs)}
 H.srw=()=>run(async()=>{const b=await srDocx(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(SR.jenis=='lpd'?'Laporan-Perjadin-':SR.jenis=='nota'?'Nota-Dinas-':'Surat-Dinas-')+(SR.no||SR.tgl||'baru').replace(/[^\w.-]+/g,'-')+'.docx';document.body.append(a);a.click();a.remove()});
 
-const MENU=[['dash','Dashboard','home'],['kalender','Kalender Kerja','calendar'],['pegawai','Data Pegawai','users'],['absensi','Absensi','clock'],['cuti','Cuti','file'],['ppabp','PPABP','wallet'],['keuangan','Keuangan','wallet'],['kompetensi','Pengembangan Kompetensi','book'],['outsourcing','Outsourcing','shield'],['presensi','Presensi','users'],['bmn','BMN','box'],['kinerja','Kinerja','star'],['info','Pengumuman','bell'],['aturan','Peraturan','book'],['sktim','Pustaka Dokumen','folder'],['surat','Buat Surat','file'],['faq','FAQ','book'],['set','Pengaturan','sliders']];
+const MENU=[['dash','Dashboard','home'],['kalender','Kalender Kerja','calendar'],['pegawai','Data Pegawai','users'],['absensi','Absensi','clock'],['cuti','Cuti','file'],['ppabp','PPABP','wallet'],['keuangan','Keuangan','wallet'],['kompetensi','Pengembangan Kompetensi','book'],['outsourcing','Outsourcing','shield'],['presensi','Presensi','users'],['bmn','BMN','box'],['kinerja','Kinerja','star'],['best','Best Employee','star'],['info','Pengumuman','bell'],['aturan','Peraturan','book'],['sktim','Pustaka Dokumen','folder'],['surat','Buat Surat','file'],['faq','FAQ','book'],['set','Pengaturan','sliders']];
 // Submenu tiap menu: [rute, label, khususAdmin]
 const SUB={
  dash:[['dash:all','Ringkasan'],['dash:cuti','Pegawai Cuti'],['dash:agenda','Agenda & Pengumuman']],
@@ -2455,18 +2539,19 @@ const SUB={
  kinerja:[['kinerja:nilai','Daftar Nilai'],['kinerja:rekap','Rekap per Pegawai']],
  info:[['info:','Semua Pengumuman']],
  aturan:[['aturan:','Semua Peraturan']],
+ best:[['best:','Best Employee']],
  sktim:[['sktim:','SK Tim Kerja'],['sktim:sk','SK']],
  surat:[['surat:matel','Dashboard Surat'],['surat:dinas','Surat Dinas'],['surat:tugas','Surat Tugas'],['surat:nota','Nota Dinas'],['surat:lpd','Surat LPD']],
  faq:[['faq:','Semua Pertanyaan']],
- set:[['set:profil','Profil & Password'],['set:kerja','Pengaturan Kerja',1],['set:unit','Unit Kerja',1],['set:peran','Peran & Hak Akses',1],['set:akun','Akun Pegawai',1],['set:drive','Berkas Google Drive',1],['set:riwayat','Riwayat Aktivitas',1]]
+ set:[['set:profil','Profil & Password'],['set:kerja','Pengaturan Kerja',1],['set:unit','Unit Kerja',1],['set:peran','Peran & Hak Akses',1],['set:katim','Ketua Tim Best Employee',1],['set:akun','Akun Pegawai',1],['set:drive','Berkas Google Drive',1],['set:riwayat','Riwayat Aktivitas',1]]
 };
 const grp=r=>Object.keys(SUB).find(g=>SUB[g].some(s=>s[0]==r));
 // Daftar hak edit di Peran & Hak Akses mengikuti SUB otomatis: menu baru langsung muncul di sana
-const EDTREE=Object.keys(SUB).filter(g=>!['dash','set','faq','aturan','sktim','cuti'].includes(g));
-const MDEF=['kalender','absensi','cuti','ppabp','kinerja','bmn','info','aturan'],ROLEMENU=MENU.map(m=>m[0]).filter(k=>!['dash','set','faq'].includes(k)),KEP=['pegawai','absensi','kinerja','cuti','kompetensi'];
+const EDTREE=Object.keys(SUB).filter(g=>!['dash','set','faq','aturan','sktim','cuti','best'].includes(g));
+const MDEF=['kalender','absensi','cuti','ppabp','kinerja','bmn','info','aturan'],ROLEMENU=MENU.map(m=>m[0]).filter(k=>!['dash','set','faq'].includes(k)),KEP=['pegawai','absensi','kinerja','best','cuti','kompetensi'];
 const TREE=[['dash'],['kalender'],['kepeg','Kepegawaian','users',KEP],['keuangan'],['outsourcing'],['bmn'],['info'],['aturan'],['sktim'],['surat'],['faq'],['set']];
 const peranPrev=p=>M.peran.find(r=>r.id==p.peran_id)||M.peran.find(r=>r.bawaan)||{menu:MDEF,edit:[]},menuPrev=p=>peranPrev(p).menu;
-const izin=k=>(me.role=='admin'||k=='dash'||k=='set'||k=='faq'||(me.menu||(IS_PREVIEW&&M.peran?menuPrev(me):MDEF)).includes(k));
+const izin=k=>(me.role=='admin'||k=='dash'||k=='set'||k=='faq'||k=='best'||(me.menu||(IS_PREVIEW&&M.peran?menuPrev(me):MDEF)).includes(k));
 const lihat=k=>{const m=MENU.find(x=>x[0]==k);return !!m&&(!m[3]||me.role=='admin')&&(k=='absensi'||izin(k))};
 const gh=k=>{const m=MENU.find(x=>x[0]==k);let pdone=0;if(k=='cuti')return`<div class="sgw" data-w="cuti"><a class="grp" data-g="cuti" tabindex="0" onclick="H.go('cuti:')">${I(m[2])}<span>${m[1]}</span></a></div>`;return `<div class="sgw" data-w="${k}"><a class="grp" data-g="${k}" tabindex="0" aria-expanded="false" onclick="H.tg(this)">${I(m[2])}<span>${m[1]}</span>${I('chev')}</a><div class="sub">${((k=='keuangan'&&lihat('ppabp'))?[...(izin('keuangan')?SUB[k].slice(0,-1):[]),['@ppabp'],...(izin('keuangan')?SUB[k].slice(-1):[])]:SUB[k]).filter(s=>s[0]=='@ppabp'||((!s[2]||me.role=='admin'||(s[0]=='os:peg'&&ed('os:peg')))&&(k!='absensi'||izin(k)||s[0]=='absensi:h')&&(k!='keuangan'||izin('keuangan'))&&(k!='outsourcing'||izin('outsourcing'))&&(k!='surat'||s[0]=='surat:matel'||ed(s[0])))).map(([r,t])=>r=='@ppabp'?gh('ppabp'):(r=='os:peg'&&k=='outsourcing'&&lihat('presensi')?(pdone=1,gh('presensi')):'')+`<a data-k="${r}" tabindex="0" onclick="H.go('${r}')"><i class="dt"></i><span>${t}</span></a>`).join('')}${k=='outsourcing'&&lihat('presensi')&&!pdone?gh('presensi'):''}</div></div>`};
 const menuHtml=()=>TREE.map(([k,l,i,ch])=>ch?(ch.some(lihat)?`<div class="sgw" data-w="${k}"><a class="grp" data-g="${k}" tabindex="0" aria-expanded="false" onclick="H.tg(this)">${I(i)}<span>${l}</span>${I('chev')}</a><div class="sub">${ch.filter(lihat).map(gh).join('')}</div></div>`:''):(k=='keuangan'?lihat(k)||lihat('ppabp'):k=='outsourcing'?lihat(k)||lihat('presensi'):lihat(k))?gh(k):'').join('');
@@ -2495,6 +2580,7 @@ async function nav(k){
   else if(g=='aturan'){AK=sub;await reg()}
   else if(g=='absensi'){absTab=sub;sub=='a'?await absAkum():sub=='f'?await flexi():sub=='h'?await hadirPeg():await crud(CF.absensi)}
   else if(g=='kompetensi')await kompetensi(sub);
+  else if(g=='best')await bestEmp();
   else if(g=='keuangan')await keuangan(sub);
   else if(g=='ppabp')k=='makan'&&UMT=='k'?await uangMakanKal():await crud(CF[k]);
   else if(g=='presensi')await presensi(sub);
