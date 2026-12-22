@@ -200,7 +200,7 @@ let token=null;
 const rpc=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error)throw error;if(data?.error)throw new Error(data.error);return data};
 const viaRpc=()=>!IS_PREVIEW&&!!token;
 const cutiRpc=(id,r)=>rpc('simpeg_cuti_simpan',{p_token:token,p_id:id,p_jenis:r.jenis,p_mulai:r.tgl_mulai,p_selesai:r.tgl_selesai,p_alasan:r.alasan,p_file:r.file_path||null,p_fname:r.file_name||null});
-const EDT={kalender_libur:['kalender:bulan','kalender:tahun'],absensi:['absensi:d','absensi:a','absensi:f'],gaji:['gaji'],uang_makan:['makan'],uang_makan_harian:['makan'],lembur:['lembur'],penilaian:['kinerja:nilai'],pengumuman:['info:','info:bulan'],bmn:['bmn:','bmn:Tanah','bmn:Gedung dan Bangunan','bmn:Kendaraan','bmn:Peralatan dan Mesin','bmn:Aset Tetap Lainnya'],jadwal_security:['os:jadwal'],outsourcing_cuti:['os:cuti'],kehadiran_outsourcing:['os:hadir','pres:mesin','pres:dash'],wajah_pegawai:['pres:peg'],pegawai:['pegawai:','pegawai:Aktif','pegawai:Nonaktif','os:peg','pres:peg'],pelatihan:['komp:pfm','komp:nonpfm','komp:dise'],anggaran_fungsi:['keu:dash'],perjadin:['keu:perjadin'],kwitansi:['keu:kwitansi'],langganan:['keu:langganan'],master_pagu:['keu:pagu'],surat_log:['surat:dinas','surat:tugas','surat:nota','surat:lpd','surat:matel']};
+const EDT={mph:['mph:'],kalender_libur:['kalender:bulan','kalender:tahun'],absensi:['absensi:d','absensi:a','absensi:f'],gaji:['gaji'],uang_makan:['makan'],uang_makan_harian:['makan'],lembur:['lembur'],penilaian:['kinerja:nilai'],pengumuman:['info:','info:bulan'],bmn:['bmn:','bmn:Tanah','bmn:Gedung dan Bangunan','bmn:Kendaraan','bmn:Peralatan dan Mesin','bmn:Aset Tetap Lainnya'],jadwal_security:['os:jadwal'],outsourcing_cuti:['os:cuti'],kehadiran_outsourcing:['os:hadir','pres:mesin','pres:dash'],wajah_pegawai:['pres:peg'],pegawai:['pegawai:','pegawai:Aktif','pegawai:Nonaktif','os:peg','pres:peg'],pelatihan:['komp:pfm','komp:nonpfm','komp:dise'],anggaran_fungsi:['keu:dash'],perjadin:['keu:perjadin'],kwitansi:['keu:kwitansi'],langganan:['keu:langganan'],master_pagu:['keu:pagu'],surat_log:['surat:dinas','surat:tugas','surat:nota','surat:lpd','surat:matel']};
 const EDX=['absensi:h','kinerja:rekap','komp:mpfm','komp:mnon'];
 const edList=()=>me.edit||(IS_PREVIEW&&M.peran?peranPrev(me).edit:null)||[];
 const ed=r=>me.role=='admin'||edList().includes(r||cur);
@@ -256,7 +256,7 @@ const db={
 };
 
 // ===== RIWAYAT AKTIVITAS (timeline siapa mengubah apa) =====
-const AKT_LBL={unit_kerja:'unit kerja',pegawai:'data pegawai',kalender_libur:'agenda kalender',absensi:'data absensi',pengajuan_cuti:'pengajuan cuti',gaji:'data penggajian',penilaian:'nilai kinerja',pengumuman:'pengumuman',pengaturan:'pengaturan',uang_makan:'data uang makan',uang_makan_harian:'uang makan harian',lembur:'data lembur',peraturan:'dokumen peraturan',bmn:'data BMN',peran:'peran dan hak akses',jadwal_security:'jadwal security',outsourcing_cuti:'cuti outsourcing',kehadiran_outsourcing:'kehadiran outsourcing',sk_tim:'SK Tim Kerja',sk_dokumen:'dokumen SK',pelatihan:'data pelatihan',faq:'FAQ',anggaran_fungsi:'anggaran fungsi',perjadin:'perjalanan dinas',kwitansi:'kwitansi',master_pagu:'master pagu',langganan:'data berlangganan',surat_log:'nomor surat'};
+const AKT_LBL={mph:'matriks MPH',unit_kerja:'unit kerja',pegawai:'data pegawai',kalender_libur:'agenda kalender',absensi:'data absensi',pengajuan_cuti:'pengajuan cuti',gaji:'data penggajian',penilaian:'nilai kinerja',pengumuman:'pengumuman',pengaturan:'pengaturan',uang_makan:'data uang makan',uang_makan_harian:'uang makan harian',lembur:'data lembur',peraturan:'dokumen peraturan',bmn:'data BMN',peran:'peran dan hak akses',jadwal_security:'jadwal security',outsourcing_cuti:'cuti outsourcing',kehadiran_outsourcing:'kehadiran outsourcing',sk_tim:'SK Tim Kerja',sk_dokumen:'dokumen SK',pelatihan:'data pelatihan',faq:'FAQ',anggaran_fungsi:'anggaran fungsi',perjadin:'perjalanan dinas',kwitansi:'kwitansi',master_pagu:'master pagu',langganan:'data berlangganan',surat_log:'nomor surat'};
 const LC={},AKTSEEN=new Set();
 const aktKet=(t,r)=>{if(!r)return'';const f=['judul','nomor','nama_barang','no_st','nama','penerima','pertanyaan','keterangan'].map(k=>r[k]).find(v=>v&&String(v).trim()),
  who=r.pegawai_id&&!r.nama&&!r.nama_barang?S.peg.find(p=>p.id==r.pegawai_id)?.nama:'',tg=r.tanggal||r.tgl_mulai||r.tgl_berangkat||r.periode||'';
@@ -1391,13 +1391,14 @@ H.upa=inp=>{const f=inp.files[0];inp.value='';if(!f)return;run(async()=>{
   data.push({nip:c.nip>=0?dgt(r[c.nip]):'',nama,tgl,jin,jout,tp,st:tp.toLowerCase()=='cuti'?'cuti':jin?(late?'terlambat':'hadir'):'alpa',cat:late?'Terlambat '+(total||`${Math.round((sec(jin)-sec(dasar))/60)} menit`):''})}
  if(!data.length)throw new Error('Tidak ada data presensi yang bisa diimpor dari file ini.');
  const find=d=>S.peg.find(p=>(d.nip&&dgt(p.nip)==d.nip)||p.nama.trim().toLowerCase()==d.nama.toLowerCase());
- const um=[...new Map(data.filter(d=>!find(d)).map(d=>[d.nip||d.nama,d])).values()];
- let nr=0;
- if(um.length&&await ask(`${um.length} pegawai di file belum terdaftar: ${um.slice(0,8).map(d=>d.nama).join(', ')}${um.length>8?', ...':''}. Daftarkan otomatis? Password awal = NIP (minta pegawai menggantinya di menu Pengaturan).`)){
-  for(const d of um){const nip=d.nip||d.nama,x=await db.add('pegawai',{nip,nama:d.nama,password_hash:await sha(nip),status:'Aktif',saldo_cuti:S.set.jatah_cuti,role:'pegawai'});await simpanSandi(x.id,nip)}
-  nr=um.length;await refS()}
+ const um=[...new Map(data.filter(d=>!find(d)).map(d=>[d.nama,d])).values()];
+ let nr=0;const pilih=new Map();
+ if(um.length){const peta=await tinjauNama('Cocokkan nama presensi',um,S.peg,true),ids=[...peta.values()].filter(v=>v&&v!='new');
+  if(new Set(ids).size!=ids.length||data.some(d=>find(d)&&ids.includes(String(find(d).id))))throw new Error('Satu pegawai dipilih untuk dua nama berbeda. Unggah ulang lalu periksa pilihannya.');
+  for(const d of um){const v=peta.get(d.nama);if(v=='new'){const nip=d.nip||d.nama,x=await db.add('pegawai',{nip,nama:d.nama,password_hash:await sha(nip),status:'Aktif',saldo_cuti:S.set.jatah_cuti,role:'pegawai'});await simpanSandi(x.id,nip);pilih.set(d.nama,x.id);nr++}else if(v)pilih.set(d.nama,+v)}
+  if(nr)await refS()}
  const recs=[],miss=new Set();
- for(const d of data){const p=find(d);if(!p){miss.add(d.nama);continue}recs.push({pegawai_id:p.id,tanggal:d.tgl,jam_masuk:d.jin,jam_pulang:d.jout,tipe_absen:d.tp,status:d.st,catatan:d.cat})}
+ for(const d of data){const p=find(d)||S.peg.find(p=>p.id==pilih.get(d.nama));if(!p){miss.add(d.nama);continue}recs.push({pegawai_id:p.id,tanggal:d.tgl,jam_masuk:d.jin,jam_pulang:d.jout,tipe_absen:d.tp,status:d.st,catatan:d.cat})}
  await db.ups('absensi',recs,'pegawai_id,tanggal');
  modal('Hasil upload presensi',`<div class='ev'><b>${recs.length}</b><span>data presensi diimpor atau diperbarui</span></div><div class='ev'><b>${skip}</b><span>baris dilewati (akhir pekan atau tanpa jadwal)</span></div>${nr?`<div class='ev'><b>${nr}</b><span>pegawai baru didaftarkan (password awal = NIP)</span></div>`:''}${miss.size?`<div class='ev'><b>${miss.size}</b><span>pegawai tidak terdaftar, dilewati: ${esc([...miss].join(', '))}</span></div>`:''}<div class='fa' style='margin-top:12px'><button class='btn' onclick='H.cm()'>Tutup</button></div>`);
  nav('absensi')})};
@@ -2379,7 +2380,7 @@ async function matelSurat(){
  $('#v').innerHTML=`<div class='card bar'><div><h3>Dashboard Surat</h3><small>Monitoring nomor Surat Tugas dan pemakaiannya di Rincian Perjadin (beserta status), Riwayat Kwitansi, dan Surat LPD. Nomor Surat Tugas tercatat otomatis saat surat diunduh (Word).</small></div></div>
  <div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px'>${C('Nomor tercatat',MT.length)}${C('Sudah di Perjadin',n(e=>e.pj.length))}${C('Sudah di Kwitansi',n(e=>e.kw.length))}${C('Sudah di Surat LPD',n(e=>e.lpd.length))}${C('Belum dipakai sama sekali',n(e=>!e.pj.length&&!e.kw.length&&!e.lpd.length))}</div>
  <div class='card'><label>Cek / cari nomor surat<input id='mtq' placeholder='Ketik nomor surat, contoh: KP.09.03.47B.12.26.4567' oninput='H.mtf()'></label><div id='mtr' style='margin:-4px 0 10px'></div><div style='overflow:auto'><table class='t'><thead><tr><th>Nomor</th><th>Tanggal</th><th>Rincian Perjadin</th><th>Riwayat Kwitansi</th><th>Surat LPD</th><th>Status</th></tr></thead><tbody id='mtb'></tbody></table></div></div>`;H.mtf()}
-H.mtf=()=>{const q=($('#mtq')?.value||'').trim(),k=mtK(q),a=MT.filter(e=>!k||mtK(e.nomor).includes(k)),adm=ed('surat:matel'),ep=ed('keu:perjadin'),
+H.mtf=()=>{const q=($('#mtq')?.value||'').trim(),k=mtK(q),a=MPHT.filter(e=>!k||mtK(e.nomor).includes(k)),adm=ed('surat:matel'),ep=ed('keu:perjadin'),
  ok=t=>`<span class='chip' style='background:#e3f6ea;color:#1c7a45;margin:0 4px 4px 0'>${t}</span>`,no=`<span style='color:#c0314b'>Belum terpakai</span>`,tg=d=>d?fmtD(d):'-';
  $('#mtr').innerHTML=!q?'':(m=>!m?`<b style='color:#1c8a4e'>Nomor belum terpakai</b> dan belum tercatat di Dashboard Surat`:`<b style='color:#c0314b'>Nomor sudah terpakai.</b> Perjadin: ${m.pj.length?'sudah':'belum'} · Kwitansi: ${m.kw.length?'sudah':'belum'} · Surat LPD: ${m.lpd.length?'sudah':'belum'}${m.manual?' · <small>(diketik manual di Perjadin, bukan dari Surat Tugas)</small>':''}`)(MT.find(e=>mtK(e.nomor)==k));
  $('#mtb').innerHTML=a.length?a.map(e=>`<tr><td><b>${esc(e.nomor)}</b>${adm&&e.id?` <a style='cursor:pointer;color:#c0314b' title='Hapus catatan' onclick='H.mtd(${e.id})'>×</a>`:''}${e.manual?`<br><small style='color:#b26a00'>dari Perjadin (manual)</small>`:e.hal?`<br><small>${esc(e.hal)}</small>`:''}</td><td>${e.tanggal?fmtD(e.tanggal):'–'}</td><td>${e.pj.length?e.pj.map(r=>`<div style='margin-bottom:4px'><small>${esc(r.kegiatan||r.tujuan||'Perjadin')}</small><br>${ok('Terpakai · '+tg(r.tgl_berangkat))}</div>`).join(''):no}</td><td>${e.kw.length?e.kw.map(r=>ok('Terpakai · '+tg(r.tanggal))).join(''):no}</td><td>${e.lpd.length?e.lpd.map(r=>ok('Terpakai · '+tg(r.tanggal)+(adm?` <a style='cursor:pointer' title='Hapus catatan' onclick='H.mtd(${r.id})'>×</a>`:''))).join(''):no}</td><td>${e.pj.length?e.pj.map(r=>ep?`<select style='width:auto;margin:2px 0;padding:4px 8px;font-size:12px' onchange='H.mts(${r.id},this.value)'>${PJST.map(x=>`<option${x==r.status?' selected':''}>${x}</option>`).join('')}</select>`:`<div>${pjBd(r.status)}</div>`).join(''):'–'}${e.pj.some(r=>['Selesai','Dibayar'].includes(r.status))?`<br><small style='color:#888'>Nomor ditutup</small>`:''}</td></tr>`).join(''):`<tr><td colspan='6' style='text-align:center;color:#888'>${q?'Tidak ada nomor yang cocok':'Belum ada nomor tercatat'}</td></tr>`};
@@ -2522,9 +2523,10 @@ async function srDocx(){
  if(SR.kop=='1')fs.push(['word/media/kop.jpg',b64u(KOPIMG.split(',')[1])]);if(SR.bdr=='1')fs.push(['word/media/bord.png',b64u(BORDERIMG.split(',')[1])]);return zipTulis(fs)}
 H.srw=()=>run(async()=>{const b=await srDocx(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(SR.jenis=='lpd'?'Laporan-Perjadin-':SR.jenis=='nota'?'Nota-Dinas-':'Surat-Dinas-')+(SR.no||SR.tgl||'baru').replace(/[^\w.-]+/g,'-')+'.docx';document.body.append(a);a.click();a.remove()});
 
-const MENU=[['dash','Dashboard','home'],['kalender','Kalender Kerja','calendar'],['pegawai','Data Pegawai','users'],['absensi','Absensi','clock'],['cuti','Cuti','file'],['ppabp','PPABP','wallet'],['keuangan','Keuangan','wallet'],['kompetensi','Pengembangan Kompetensi','book'],['outsourcing','Outsourcing','shield'],['presensi','Presensi','users'],['bmn','BMN','box'],['kinerja','Kinerja','star'],['best','Best Employee','star'],['info','Pengumuman','bell'],['aturan','Peraturan','book'],['sktim','Pustaka Dokumen','folder'],['surat','Buat Surat','file'],['faq','FAQ','book'],['set','Pengaturan','sliders']];
+const MENU=[['dash','Dashboard','home'],['kalender','Kalender Kerja','calendar'],['pegawai','Data Pegawai','users'],['absensi','Absensi','clock'],['cuti','Cuti','file'],['ppabp','PPABP','wallet'],['keuangan','Keuangan','wallet'],['kompetensi','Pengembangan Kompetensi','book'],['outsourcing','Outsourcing','shield'],['presensi','Presensi','users'],['bmn','BMN','box'],['mph','MPH','file'],['kinerja','Kinerja','star'],['best','Best Employee','star'],['info','Pengumuman','bell'],['aturan','Peraturan','book'],['sktim','Pustaka Dokumen','folder'],['surat','Buat Surat','file'],['faq','FAQ','book'],['set','Pengaturan','sliders']];
 // Submenu tiap menu: [rute, label, khususAdmin]
 const SUB={
+ mph:[['mph:dash','Dashboard'],['mph:','Matriks Peran Hasil']],
  dash:[['dash:all','Ringkasan'],['dash:cuti','Pegawai Cuti'],['dash:agenda','Agenda & Pengumuman']],
  kalender:[['kalender:bulan','Kalender Bulanan'],['kalender:tahun','Daftar Setahun']],
  pegawai:[['pegawai:','Semua Pegawai'],['pegawai:Aktif','Pegawai Aktif'],['pegawai:Nonaktif','Pegawai Nonaktif']],
@@ -2548,7 +2550,7 @@ const SUB={
 const grp=r=>Object.keys(SUB).find(g=>SUB[g].some(s=>s[0]==r));
 // Daftar hak edit di Peran & Hak Akses mengikuti SUB otomatis: menu baru langsung muncul di sana
 const EDTREE=Object.keys(SUB).filter(g=>!['dash','set','faq','aturan','sktim','cuti','best'].includes(g));
-const MDEF=['kalender','absensi','cuti','ppabp','kinerja','bmn','info','aturan'],ROLEMENU=MENU.map(m=>m[0]).filter(k=>!['dash','set','faq'].includes(k)),KEP=['pegawai','absensi','kinerja','best','cuti','kompetensi'];
+const MDEF=['kalender','absensi','cuti','ppabp','kinerja','bmn','info','aturan'],ROLEMENU=MENU.map(m=>m[0]).filter(k=>!['dash','set','faq'].includes(k)),KEP=['pegawai','absensi','mph','kinerja','best','cuti','kompetensi'];
 const TREE=[['dash'],['kalender'],['kepeg','Kepegawaian','users',KEP],['keuangan'],['outsourcing'],['bmn'],['info'],['aturan'],['sktim'],['surat'],['faq'],['set']];
 const peranPrev=p=>M.peran.find(r=>r.id==p.peran_id)||M.peran.find(r=>r.bawaan)||{menu:MDEF,edit:[]},menuPrev=p=>peranPrev(p).menu;
 const izin=k=>(me.role=='admin'||k=='dash'||k=='set'||k=='faq'||k=='best'||(me.menu||(IS_PREVIEW&&M.peran?menuPrev(me):MDEF)).includes(k));
@@ -2563,6 +2565,112 @@ H.go=r=>{H.cm();nav(r)};
 const tandai=()=>{const g=grp(cur);document.querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('on',e.dataset.k==cur));document.querySelectorAll('[data-g],[data-b]').forEach(e=>{const x=e.dataset.g||e.dataset.b;e.classList.toggle('on',x==g||(x=='kepeg'&&KEP.includes(g)))});document.querySelectorAll('.sb nav,#md nav').forEach(n=>buka(n,g,true))};
 
 CF.sk={...CF.sktim,title:'SK',t:'sk_dokumen',top:()=>`<div class="card"><small>${me.role=='admin'?'Klik Tambah untuk mengunggah SK dalam bentuk PDF. Ukuran maksimal 20 MB.':'Klik ikon mata untuk melihat SK, atau ikon unduh untuk menyimpan PDF-nya.'}</small></div>`,fields:CF.sktim.fields.map(f=>f.k=='judul'?{...f,l:'Tentang'}:f),cols:CF.sktim.cols.map(c=>c.k=='judul'?{...c,l:'Tentang'}:c)};
+// ===== PENCOCOKAN NAMA (impor MPH & presensi) =====
+const tokNama=s=>String(s||'').toLowerCase().split(',')[0].replace(/\b(apt|drs|dra|drg|dr|ir|hj|prof)\b\.?/g,' ').replace(/\b[sm]\.\s?(farm|si|sc|kom|e|h|ap|sos|t|tp|pt|km|kes|ked|ak|psi|pd|m)\b\.?|\ba\.\s?md\b\.?\s?[a-z]*/g,' ').replace(/[^a-z]+/g,' ').replace(/(.)\1+/g,'$1').trim().split(' ').filter(Boolean);
+// skor 4 sama persis, 3 kata sama, 2 awalan, 1 panggilan (akhiran). Dua calon berskor tertinggi = tidak ditebak.
+function cocokPeg(nama,daftar){const q=tokNama(nama);if(!q.length)return{p:null,skor:0,calon:[]};
+ const uji=(c,f)=>{const sisa=[...c];return q.every(a=>{const i=sisa.findIndex(b=>f(a,b));if(i<0)return false;sisa.splice(i,1);return true})&&q.some(a=>a.length>2)};
+ const sama=(a,b)=>a==b||(a.length==1&&b[0]==a),awal=(a,b)=>sama(a,b)||(a.length>3&&b.startsWith(a));
+ const n=daftar.map(p=>{const c=tokNama(p.nama);return{p,s:q.join(' ')==c.join(' ')?4:uji(c,sama)||(c.length>1&&c.every(x=>q.includes(x)))?3:uji(c,awal)?2:uji(c,(a,b)=>awal(a,b)||(a.length>3&&b.endsWith(a)))?1:0}}).filter(x=>x.s);
+ const skor=Math.max(0,...n.map(x=>x.s)),top=n.filter(x=>x.s==skor);
+ return{p:top.length==1?top[0].p:null,skor,calon:n.map(x=>x.p)}}
+let TN=null;
+function tinjauNama(judul,items,daftar,baru){return new Promise(ok=>{TN={ok,items};
+ const urut=items.map((x,i)=>{const r=cocokPeg(x.nama,daftar.filter(p=>!x.nip||String(p.nip||'').replace(/\D/g,'').length<15||String(p.nip).replace(/\D/g,'')==x.nip));
+  const gol=!r.p?(r.calon.length?0:1):r.skor<3?2:3;return{i,nama:x.nama,r,gol}}).sort((a,b)=>a.gol-b.gol);
+ const ket=['⚠️ lebih dari satu kemungkinan, pilih','❓ tidak ditemukan','🔎 perkiraan, periksa','✅ cocok'];
+ modal(judul,`<p>Periksa pasangan nama sebelum disimpan.</p>${urut.map(u=>`<label><small>${esc(u.nama)} — ${ket[u.gol]}</small><select data-n="${u.i}"><option value="">${baru?'- Lewati -':'- Biarkan seperti di file -'}</option>${baru?`<option value="new" ${u.gol==1?'selected':''}>+ Daftarkan pegawai baru</option>`:''}${[...u.r.calon,...daftar.filter(p=>!u.r.calon.includes(p))].map(p=>`<option value="${p.id}" ${u.r.p==p?'selected':''}>${esc(p.nama)}</option>`).join('')}</select></label>`).join('')}
+ <div style="position:sticky;bottom:-18px;display:flex;gap:8px;justify-content:flex-end;background:#fff;margin:12px -18px -18px;padding:12px 18px;border-top:1px solid #e2e8f0"><button class="btn" onclick="H.tn()">Lanjutkan</button><button class="btn" onclick="H.cm()">Batal</button></div>`,1)})}
+H.tn=()=>{const m=new Map([...document.querySelectorAll('#md select[data-n]')].map(s=>[TN.items[s.dataset.n].nama,s.value]));H.cm();TN.ok(m)};
+// ganti nama di tim MPH lalu gabungkan orang yang sama
+function gantiNama(tim,peta){const gabung=list=>{const o=[];for(const x of list){const id=peta.get(x.nama),p=id&&S.peg.find(p=>p.id==id),nama=p?p.nama:x.nama,a=o.find(y=>y.nama==nama);
+  if(!a)o.push({...x,nama});else{for(const r of x.rhk)if(!a.rhk.some(z=>JSON.stringify(z)==JSON.stringify(r)))a.rhk.push(r);if(x.anggota)a.anggota=[...a.anggota,...x.anggota]}}return o};
+ return gabung(tim).map(k=>({...k,anggota:gabung(k.anggota)}))}
+// ===== MPH (Matriks Peran Hasil) =====
+let MPH=[],ME=null,MPHT=new Date().getFullYear();
+const mRhk=()=>({rhk:'',rhk2:'',aspek:'Kuantitas',ik:'',ik2:'',target:ME.d.target||'',tw:Array(4).fill(ME.d.target||''),periodik:'',cascading:'Non Direct'});
+const mOrg=()=>({nama:'',rhk:[mRhk()]});
+const mAt=p=>p.split('.').reduce((o,k)=>o[k],ME.d);
+const pecahNama=t=>t.split(/\s*(?:[,;\n&/]|\bdan\b)\s*/i).reduce((o,x)=>{if(!x)return o;if(o.length&&/^(?:(?:s|m|a|a\.?\s?md)\.\s?[a-z.]*|s[ei]|sk[mp]|amd)\.?$/i.test(x))o[o.length-1]+=', '+x;else o.push(x);return o},[]);
+const mParse=rows=>{const T=[],s=v=>v==null?'':String(v).trim(),hd=rows.findIndex(r=>r.some(v=>/^KETUA TIM$/i.test(s(v))));if(hd<0)return T;
+ const H0=Array.from({length:40},(_,i)=>s(rows[hd][i])||s(rows[hd-1]?.[i])),col=(re,from=0)=>H0.findIndex((v,i)=>i>=from&&re.test(v));
+ const side=(n,end)=>({n,rhk:col(/^(rencana|rhk)/i,n),as:col(/^aspek/i,n),ik:col(/^indikator/i,n),tg:col(/^target( tahunan)?$/i,n),tw:col(/per ?tw|^tw ?1/i,n),per:col(/periodik/i,n),cas:col(/cascading/i,n)});
+ const K=side(col(/^KETUA TIM$/i)),A=side(col(/^ANGGOTA TIM$/i));let k=null,a=null;
+ const add=(o,r,c,casc)=>{const rhk=s(r[c.rhk]);if(!o||!rhk||/^(rencana (hasil )?kerja|rhk )/i.test(rhk))return;const tg=s(r[c.tg]),tw=[0,1,2,3].map(i=>s(r[c.tw+i])),ada=tw.some(x=>x),last=o.rhk[o.rhk.length-1];
+  if(ada&&!tg&&last&&!last.tw.some(x=>x))Object.assign(last,{rhk2:rhk,aspek2:s(r[c.as]),ik2:s(r[c.ik]),tw});
+  else o.rhk.push({rhk,aspek:s(r[c.as]),ik:s(r[c.ik]),target:tg,tw,periodik:s(r[c.per]),cascading:casc?s(r[c.cas]):''})};
+ for(const r of rows.slice(hd+1)){if(/^contoh/i.test(s(r[0])))break;
+  const kn=s(r[K.n]),an=A.n<0?'':s(r[A.n]);
+  if(kn&&!/ketua tim/i.test(kn)&&isNaN(kn)&&!/^nb\b/i.test(kn)){k=T.find(x=>x.nama==kn);if(!k){k={nama:kn,rhk:[],anggota:[]};T.push(k)}a=null}
+  if(an&&!/anggota tim/i.test(an)&&isNaN(an)&&!/^nb\b/i.test(an)&&k){a=pecahNama(an).map(nm=>{let o=k.anggota.find(x=>x.nama==nm);if(!o){o={nama:nm,rhk:[]};k.anggota.push(o)}return o})}
+  if(!k&&/^(sampel|sarana|persentase|jumlah)/i.test(s(r[K.rhk]))){k={nama:'',rhk:[],anggota:[]};T.push(k)}
+  add(k,r,K,1);if(A.n>=0)for(const o of a||[])add(o,r,A,0)}
+ return T};
+const mIku=rows=>rows.map(r=>r.filter(v=>v!=null&&v!=='')).filter(v=>v.length>2&&typeof v[0]=='number').map(v=>{const pc=typeof v[2]=='string'?v[2].includes('%'):v[2]<=1.5;return{no:v[0],indikator:String(v[1]).trim(),satuan:pc?'%':'Indeks/Nilai',target:typeof v[2]=='number'?String(Math.round(v[2]*(pc?10000:100))/100)+(pc?'%':''):v[2],unit_pengampu:String(v[3]||'')}});
+function mView(k,mode){
+ const list=mode?k.anggota:[k];if(!list.length)return'<small>Belum ada anggota.</small>';
+ const c='border:1px solid #cbd5e1;padding:6px;vertical-align:top;white-space:normal',td=(v,x='')=>`<td style="${c}" ${x}>${esc(v||'')}</td>`,g=';background:#bbf7d0;color:#14532d';
+ const th=(v,x='')=>`<th style="${c}" ${x}>${v}</th>`;
+ const body=list.map((o,n)=>{const R=o.rhk.length?o.rhk:[{tw:[]}],sp=`rowspan="${R.length*2}"`;return R.map((r,i)=>{const gd=v=>`<td style="${c}${g}">${esc(v||'')}</td>`,two='rowspan="2"';
+  return`<tr>${i?'':td(n+1,sp)+td(o.nama,sp)}${td(r.rhk)}${td(r.aspek)}${td(r.ik)}${td(r.target)}${('<td style="'+c+'"></td>').repeat(4)}${td(r.periodik,two)}${mode?'':td(r.cascading,two)}</tr><tr>${gd(r.rhk2||r.rhk)}${gd(r.aspek2||r.aspek)}${gd(r.ik2||r.ik)}${gd('')}${[0,1,2,3].map(t=>gd(r.tw?.[t])).join('')}</tr>`}).join('')}).join('');
+ const w=mode?'Anggota Tim':'Ketua Tim';
+ return`<div style="overflow-x:auto"><table style="min-width:1100px;border-collapse:collapse"><tr>${['No',w.toUpperCase(),'Rencana Hasil Kerja '+w,'Aspek','Indikator Kinerja','Target'].map(x=>th(x,'rowspan="2"')).join('')}${th('Target Per TW','colspan="4"')}${th('Metode RHK Periodik','rowspan="2"')}${mode?'':th('Metode Cascading','rowspan="2"')}</tr><tr>${[1,2,3,4].map(x=>th(x)).join('')}</tr>${body}</table></div>`}
+let MV=2,MF='',MI='',MOK=null;
+H.mph_iku=v=>{MI=v;run(()=>mph(''))};
+H.mph_cari=v=>{MF=v;run(()=>mph(''))};
+const mInfo=(t,m,ok)=>{MOK=ok;modal(t,`<p>${esc(m)}</p>${ok?'<button class="btn" onclick="H.mph_ok()">Ya, impor</button> ':''}<button class="btn" onclick="H.cm()">${ok?'Batal':'Tutup'}</button>`)};
+H.mph_ok=()=>{const f=MOK;MOK=null;mInfo('Import Excel','Menyimpan data, mohon tunggu…');run(async()=>{try{await f()}catch(e){console.error(e);mInfo('Impor gagal',e.message||String(e));return}H.cm();toast('Impor MPH selesai')})};
+H.mph_v=v=>{MV=v;run(()=>mph(''))};
+H.mph_imp=el=>{const file=el.files[0];el.value='';if(!file)return;mInfo('Import Excel','Membaca '+file.name+'…');run(async()=>{try{await loadJS(XL);
+ const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),rows=(n,raw=true)=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw,defval:null});
+ const un=wb.SheetNames.find(n=>/^IKU UTAMA$/i.test(n.trim())),iku=un?mIku(rows(un)):[],tim={};
+ for(const n of wb.SheetNames){const m=n.trim().match(/^IKU?\s*[-.]?\s*(\d+)/i);if(m){const t=mParse(rows(n,false));if(t.length)tim[+m[1]]=t}}
+ const nos=[...new Set([...iku.map(x=>x.no),...Object.keys(tim).map(Number)])];
+ if(!nos.length)return mInfo('Impor gagal','Format tidak dikenali: sheet "IKU UTAMA" atau "IK 1 ..." tidak ditemukan. Sheet pada file: '+wb.SheetNames.join(', '));
+ const semua=[...new Set(Object.values(tim).flatMap(t=>t.flatMap(k=>[k.nama,...k.anggota.map(x=>x.nama)])).filter(Boolean))];
+ const peta=await tinjauNama(`Impor ${MPHT}: ${nos.length} IKU (${Object.keys(tim).length} berisi tim, tim lama diganti)`,semua.map(nama=>({nama})),S.peg.filter(p=>p.status_kepegawaian!='Outsourcing'));
+ for(const no in tim)tim[no]=gantiNama(tim[no],peta);
+ mInfo('Import Excel','Menyimpan data, mohon tunggu…');
+ for(const no of nos){const old=MPH.find(x=>x.tahun==MPHT&&x.no==no),b=iku.find(x=>x.no==no),t=tim[no];
+  if(old){if(t)await db.upd('mph',old.id,{tim:t})}else if(b)await db.add('mph',{...b,tahun:MPHT,tim:t||[]})}
+ await mph('');H.cm();toast('Impor MPH selesai')}catch(e){console.error(e);mInfo('Impor gagal',e.message||String(e))}})};
+async function mph(sub){
+ if(IS_PREVIEW)M.mph=M.mph||[];
+ MPH=(await db.list('mph')).sort((a,b)=>a.no-b.no);
+ const list=MPH.filter(x=>x.tahun==MPHT);
+ if(sub=='dash'){const n=f=>list.reduce((s,x)=>s+f(x),0);
+  $('#v').innerHTML=`<div class="card bar"><div><h3 style="margin:0">Target IKU Utama ${MPHT}</h3><small>${list.length} IKU · ${n(x=>x.tim.length)} Ketua Tim · ${n(x=>x.tim.reduce((s,k)=>s+k.anggota.length,0))} anggota · ${list.filter(x=>!x.tim.length).length} IKU belum ada tim</small></div><input type="number" value="${MPHT}" style="width:100px;margin:0" onchange="H.mph_mth(this.value)"></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">${list.map(x=>{const p=parseFloat(x.target);return`<div class="card" style="margin:0"><small>IKU ${x.no} · ${esc(x.unit_pengampu)}</small><div style="font-size:28px;font-weight:700">${esc(x.target||'-')}</div><div>${esc(x.indikator)}</div>${x.satuan=='%'&&p>=0?`<div style="height:6px;background:#e2e8f0;border-radius:3px;margin-top:8px"><div style="height:6px;width:${Math.min(p,100)}%;background:#16a34a;border-radius:3px"></div></div>`:''}</div>`}).join('')}</div>`;return}
+ const nm=[...new Set(list.flatMap(x=>x.tim.flatMap(k=>[k.nama,...k.anggota.map(a=>a.nama)])).filter(Boolean))].sort();
+ if(!nm.includes(MF))MF='';
+ const kena=k=>!MF||k.nama==MF||k.anggota.some(a=>a.nama==MF);
+ if(!list.some(x=>x.no==MI))MI='';
+ const tampil=list.filter(x=>(!MI||x.no==MI)&&(!MF||x.tim.some(kena)));
+ $('#v').innerHTML=`<div class="card bar"><div><h3 style="margin:0">Indikator Kinerja Utama</h3><small>${tampil.length} IKU</small></div><input type="number" value="${MPHT}" style="width:100px;margin:0" onchange="H.mph_mth(this.value)"><select style="width:auto;max-width:260px;margin:0" aria-label="Filter IKU" onchange="H.mph_iku(this.value)"><option value="">Semua IKU</option>${list.map(x=>`<option value="${x.no}" ${x.no==MI?'selected':''}>IKU ${x.no}. ${esc(x.indikator.slice(0,60))}</option>`).join('')}</select><select style="width:auto;margin:0" aria-label="Filter nama" onchange="H.mph_cari(this.value)"><option value="">Semua nama</option>${nm.map(n=>`<option ${n==MF?'selected':''}>${esc(n)}</option>`).join('')}</select><select style="width:auto;margin:0" onchange="H.mph_v(+this.value)"><option value="2">Ketua Tim &amp; Anggota</option><option value="0" ${MV==0?'selected':''}>Tampilan Ketua Tim</option><option value="1" ${MV==1?'selected':''}>Tampilan Anggota Tim</option></select>${ed('mph:')?`<label class="btn">Import Excel<input type="file" accept=".xlsx,.xls" hidden onchange="H.mph_imp(this)"></label><button class="btn" onclick="H.mph_mf()">Tambah IKU</button>`:''}</div>`+
+ (tampil.map(x=>`<div class="card"><h3>${x.no}. ${esc(x.indikator)}</h3><small>Target ${esc(x.target)} · Satuan ${esc(x.satuan)} · ${esc(x.unit_pengampu)} · ${x.tim.length} Ketua Tim, ${x.tim.reduce((n,k)=>n+k.anggota.length,0)} anggota</small>
+ ${x.tim.map((k,i)=>!kena(k)?'':`<details ${MF||!i?'open':''}><summary><b>Ketua Tim ${i+1}: ${esc(k.nama||'(belum diisi)')}</b> (${k.anggota.length} anggota) · Target IKU ${esc(x.target)}</summary>${!MF||k.nama==MF?(MV==2?mView(k,0)+'<div style="height:10px"></div>'+mView(k,1):mView(k,MV)):mView({...k,anggota:k.anggota.filter(a=>a.nama==MF)},1)}</details>`).join('')}
+ ${ed('mph:')?`<div style="margin-top:8px"><button class="btn" onclick="H.mph_mf(${x.id})">Ubah / isi tim</button> <button class="btn" onclick="H.mph_mx(${x.id})">Hapus</button></div>`:''}</div>`).join('')||'<div class="card">Belum ada IKU pada tahun ini.</div>')}
+function mForm(){
+ const inp=(p,l,extra='')=>`<label><small>${l}</small><input value="${esc(mAt(p)??'').replace(/"/g,'&quot;')}" oninput="H.mph_ms('${p}',this.value)" ${extra}></label>`;
+ const sel=(p,l,o)=>`<label><small>${l}</small><select onchange="H.mph_ms('${p}',this.value)">${[...new Set([...o,mAt(p)||o[0]])].map(v=>`<option ${v==mAt(p)?'selected':''}>${v}</option>`).join('')}</select></label>`;
+ const G=c=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px">${c}</div>`;
+ const del=(p,i,t)=>`<button type="button" class="btn" onclick="H.mph_md('${p}',${i})">Hapus ${t}</button>`;
+ const rhk=p=>mAt(p).map((r,i)=>{const q=p+'.'+i;return`<div style="border-left:3px solid #94a3b8;padding-left:8px;margin:8px 0">${inp(q+'.rhk','Rencana Hasil Kerja')}${inp(q+'.ik','Indikator Kinerja')}${inp(q+'.rhk2','RHK periodik / TW (kosong = sama)')}${inp(q+'.ik2','Indikator periodik (kosong = sama)')}${G(sel(q+'.aspek','Aspek',['Kuantitas','Kualitas','Kuantitas/ Kualitas'])+inp(q+'.target','Target ('+esc(ME.d.satuan)+')')+['I','II','III','IV'].map((n,t)=>inp(q+'.tw.'+t,'TW '+n)).join('')+inp(q+'.periodik','Metode RHK Periodik','list="mper"')+sel(q+'.cascading','Metode Cascading',['Direct','Non Direct']))}${del(p,i,'RHK')}</div>`}).join('')+`<button type="button" class="btn" onclick="H.mph_ma('${p}',1)">+ RHK</button>`;
+ modal(ME.id?'Ubah IKU':'Tambah IKU',`${G(inp('tahun','Tahun','type="number"')+inp('no','No','type="number"')+inp('satuan','Satuan')+inp('target','Target')+inp('unit_pengampu','Unit pengampu'))}${inp('indikator','Indikator Kinerja Utama')}
+ ${ME.d.tim.map((k,i)=>{const p='tim.'+i;return`<div class="card"><h3>Ketua Tim ${i+1}</h3>${inp(p+'.nama','Nama Ketua Tim','list="mpeg"')}${rhk(p+'.rhk')}
+ ${k.anggota.map((a,j)=>{const q=p+'.anggota.'+j;return`<div style="margin:10px 0 0 14px"><b>Anggota ${j+1}</b>${inp(q+'.nama','Nama anggota','list="mpeg"')}${rhk(q+'.rhk')} ${del(p+'.anggota',j,'anggota')}</div>`}).join('')}
+ <div style="margin-top:8px"><button type="button" class="btn" onclick="H.mph_ma('${p}.anggota')">+ Anggota</button> ${del('tim',i,'Ketua Tim')}</div></div>`}).join('')}
+ <datalist id="mpeg">${S.peg.map(p=>`<option value="${esc(p.nama)}">`).join('')}</datalist><datalist id="mper"><option value="Diturunkan bahasa sama; Rata-rata"><option value="Diturunkan bahasa tidak sama; Rata-rata"></datalist>
+ <button type="button" class="btn" onclick="H.mph_ma('tim')">+ Ketua Tim</button><div style="position:sticky;bottom:-18px;z-index:2;display:flex;gap:8px;justify-content:flex-end;background:#fff;border-top:1px solid #e2e8f0;margin:12px -18px -18px;padding:12px 18px"><button type="button" class="btn" onclick="H.mph_msv()">Simpan</button> <button type="button" class="btn" onclick="H.cm()">Batal</button></div>`,1)}
+const mRe=()=>{const e=$('#md .mc'),y=e?.scrollTop,z=$('#md .mb')?.scrollTop;mForm();$('#md .mc').scrollTop=y||0;$('#md .mb').scrollTop=z||0};
+H.mph_mth=v=>{MPHT=+v;run(()=>mph(cur.split(':')[1]))};
+H.mph_mf=id=>{const x=MPH.find(a=>a.id==id);ME={id,d:x?JSON.parse(JSON.stringify(x)):{tahun:MPHT,no:MPH.filter(a=>a.tahun==MPHT).length+1,indikator:'',satuan:'%',target:'',unit_pengampu:'',tim:[]}};delete ME.d.id;mForm()};
+H.mph_ms=(p,v)=>{const a=p.split('.'),k=a.pop();(a.length?mAt(a.join('.')):ME.d)[k]=v};
+// anggota baru menyalin RHK anggota sebelumnya agar tidak mengetik ulang
+H.mph_ma=(p,isRhk)=>{const a=mAt(p),last=a[a.length-1];a.push(isRhk?mRhk():p=='tim'?{...mOrg(),anggota:[]}:last?{nama:'',rhk:JSON.parse(JSON.stringify(last.rhk))}:mOrg());mRe()};
+H.mph_md=(p,i)=>{if(confirm('Hapus bagian ini?')){mAt(p).splice(i,1);mRe()}};
+H.mph_msv=()=>run(async()=>{const d={...ME.d,tahun:+ME.d.tahun,no:+ME.d.no};if(!d.indikator.trim())return alert('Indikator Kinerja Utama wajib diisi');ME.id?await db.upd('mph',ME.id,d):await db.add('mph',d);MPHT=d.tahun;H.cm();await mph('')});
+H.mph_mx=id=>{if(confirm('Hapus IKU beserta seluruh timnya?'))run(async()=>{await db.del('mph',id);await mph('')})};
 async function nav(k){
  if(me.role!='admin'&&!izin(grp(k)||k.split(':')[0]))k=(grp(k)||k.split(':')[0])=='absensi'?'absensi:h':'dash:all';
  // nama menu tanpa submenu: pertahankan submenu aktif bila masih di menu yang sama
@@ -2580,6 +2688,7 @@ async function nav(k){
   else if(g=='aturan'){AK=sub;await reg()}
   else if(g=='absensi'){absTab=sub;sub=='a'?await absAkum():sub=='f'?await flexi():sub=='h'?await hadirPeg():await crud(CF.absensi)}
   else if(g=='kompetensi')await kompetensi(sub);
+  else if(g=='mph')await mph(sub);
   else if(g=='best')await bestEmp();
   else if(g=='keuangan')await keuangan(sub);
   else if(g=='ppabp')k=='makan'&&UMT=='k'?await uangMakanKal():await crud(CF[k]);
@@ -2729,4 +2838,3 @@ try{if('serviceWorker' in navigator){const b=new Blob([`self.addEventListener('i
  login();
 })();
 </script></body></html>
-
