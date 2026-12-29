@@ -2529,7 +2529,7 @@ const SUB={
  mph:[['mph:dash','Dashboard'],['mph:','Matriks Peran Hasil']],
  dash:[['dash:all','Ringkasan'],['dash:cuti','Pegawai Cuti'],['dash:agenda','Agenda & Pengumuman']],
  kalender:[['kalender:bulan','Kalender Bulanan'],['kalender:tahun','Daftar Setahun']],
- pegawai:[['pegawai:','Semua Pegawai'],['pegawai:Aktif','Pegawai Aktif'],['pegawai:Nonaktif','Pegawai Nonaktif']],
+ pegawai:[['pegawai:','Semua Pegawai'],['pegawai:Aktif','Pegawai Aktif'],['pegawai:Nonaktif','Pegawai Nonaktif'],['pegawai:fungsi','Per Fungsi']],
  absensi:[['absensi:d','Detail Presensi'],['absensi:a','Akumulasi'],['absensi:f','Flexi Place'],['absensi:h','Kehadiran']],
  cuti:[['cuti:','Semua Pengajuan'],['cuti:pending','Menunggu'],['cuti:disetujui','Disetujui'],['cuti:ditolak','Ditolak']],
  ppabp:[['gaji','Penggajian'],['makan','Uang Makan'],['lembur','Lembur']],
@@ -2748,6 +2748,21 @@ H.mph_ma=(p,isRhk)=>{const a=mAt(p),last=a[a.length-1];a.push(isRhk?mRhk():p=='t
 H.mph_md=(p,i)=>{mAt(p).splice(i,1);mRe()};
 H.mph_msv=()=>run(async()=>{const d={...ME.d,tahun:+ME.d.tahun,no:+ME.d.no};if(!d.indikator.trim())return alert('Indikator Kinerja Utama wajib diisi');ME.id?await db.upd('mph',ME.id,d):await db.add('mph',d);MPHT=d.tahun;H.cm();await mph('')});
 H.mph_mx=id=>{if(confirm('Hapus IKU beserta seluruh timnya?'))run(async()=>{await db.del('mph',id);await mph('')})};
+// ===== DATA PEGAWAI PER FUNGSI (data sama dengan Best Employee: tabel best_fungsi) =====
+let PFF='',PFQ='',PFD=new Map(),PFP=new Map();
+async function perFungsi(muat=true){
+ if(me.role!='admin'){$('#v').innerHTML='<div class="card">Data fungsi pegawai hanya dapat dikelola Admin.</div>';return}
+ if(muat){const d=await beMuat();PFD=new Map();PFP=new Map();d.fungsi.forEach(x=>PFD.set(x.pegawai_id,[...(PFD.get(x.pegawai_id)||[]),x.fungsi]))}
+ const ps=S.peg.filter(p=>p.status=='Aktif'&&p.status_kepegawaian!='Outsourcing').sort((a,b)=>a.nama.localeCompare(b.nama)),f=p=>PFP.get(p.id)||PFD.get(p.id)||[];
+ const tampil=ps.filter(p=>(!PFF||(PFF=='-'?!f(p).length:f(p).includes(PFF)))&&p.nama.toLowerCase().includes(PFQ.toLowerCase()));
+ const chip=(v,l,n)=>`<button class="btn${PFF==v?'':' g'}" style="margin:0" onclick="H.pf_f('${v}')">${l} (${n})</button>`;
+ $('#v').innerHTML=`<div class="card"><h3 style="margin:0 0 8px">Pegawai per Fungsi</h3><div style="display:flex;flex-wrap:wrap;gap:8px">${chip('','Semua',ps.length)}${BEF.map(x=>chip(x,x,ps.filter(p=>f(p).includes(x)).length)).join('')}${chip('-','Belum diatur',ps.filter(p=>!f(p).length).length)}</div></div>
+ <div class="card"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><input aria-label="Cari nama" placeholder="Cari nama lalu Enter" value="${esc(PFQ).replace(/"/g,'&quot;')}" style="max-width:280px;margin:0" onchange="H.pf_q(this.value)"><button class="btn" style="margin:0" onclick="H.pf_s()">Simpan fungsi${PFP.size?` (${PFP.size})`:''}</button></div>
+ <div class="tw"><table data-nodrag><thead><tr><th>Nama</th><th>Jabatan</th><th>Fungsi (boleh lebih dari satu)</th></tr></thead><tbody>${tampil.map(p=>`<tr><td>${esc(p.nama)}</td><td>${esc(p.jabatan||'-')}</td><td>${BEF.map(x=>`<label style="display:inline-flex;align-items:center;gap:4px;margin:0 12px 4px 0"><input type="checkbox" style="width:auto;margin:0" ${f(p).includes(x)?'checked':''} onchange="H.pf_c(${p.id},'${x}',this.checked)">${x}</label>`).join('')}</td></tr>`).join('')||'<tr><td colspan="3">Tidak ada pegawai.</td></tr>'}</tbody></table></div></div>`}
+H.pf_f=v=>{PFF=v;perFungsi(false)};
+H.pf_q=v=>{PFQ=v;perFungsi(false)};
+H.pf_c=(id,x,on)=>{const a=(PFP.get(id)||PFD.get(id)||[]).filter(y=>y!=x);if(on)a.push(x);PFP.set(id,a)};
+H.pf_s=()=>run(async()=>{if(!PFP.size)return toast('Tidak ada perubahan');await beFungsi([...PFP].map(([id,fungsi])=>({id,fungsi})));toast('Fungsi pegawai disimpan');await perFungsi()});
 async function nav(k){
  if(me.role!='admin'&&!izin(grp(k)||k.split(':')[0]))k=(grp(k)||k.split(':')[0])=='absensi'?'absensi:h':'dash:all';
  // nama menu tanpa submenu: pertahankan submenu aktif bila masih di menu yang sama
@@ -2765,6 +2780,7 @@ async function nav(k){
   else if(g=='aturan'){AK=sub;await reg()}
   else if(g=='absensi'){absTab=sub;sub=='a'?await absAkum():sub=='f'?await flexi():sub=='h'?await hadirPeg():await crud(CF.absensi)}
   else if(g=='kompetensi')await kompetensi(sub);
+  else if(g=='pegawai'&&sub=='fungsi')await perFungsi();
   else if(g=='mph')await mph(sub);
   else if(g=='best')await bestEmp();
   else if(g=='keuangan')await keuangan(sub);
