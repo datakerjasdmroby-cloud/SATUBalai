@@ -138,7 +138,7 @@ const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & 
 const SUPABASE_URL = "https://riyqhbcwauprunwqhkft.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_dnamBMKI6_pmgENqKgprHQ_JAsA811m";
 
-const VERSI='2026-12-29.3';
+const VERSI='2026-12-29.4';
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 window.$=$;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1244,7 +1244,7 @@ document.addEventListener('mouseover',e=>{const c=e.target.closest?.('td,th'),t=
  const n=c.parentNode.cells.length,els=[...t.rows].filter(r=>r.cells.length==n).map(r=>r.cells[c.cellIndex]).filter(x=>x&&x!==c&&x.colSpan==1&&x.rowSpan==1);
  els.forEach(x=>x.classList.add('ch'));els.c=c;CHTS=els});
 
-const BEF=['Pemeriksaan','Sertifikasi','Pengujian','Penindakan','Infokom','Tata Usaha']; // daftar fungsi pegawai
+const BEF=['Pimpinan Unit','Pemeriksaan','Sertifikasi','Pengujian','Penindakan','Infokom','Tata Usaha']; // daftar fungsi pegawai
 
 // ===== KALENDER KERJA =====
 const bdKal=j=>j=='libur'?'<span class="bd">Libur</span>':bd(j);
