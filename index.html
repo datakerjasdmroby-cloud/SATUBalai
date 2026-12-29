@@ -138,7 +138,7 @@ const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & 
 const SUPABASE_URL = "https://riyqhbcwauprunwqhkft.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_dnamBMKI6_pmgENqKgprHQ_JAsA811m";
 
-const VERSI='2026-12-29.1';
+const VERSI='2026-12-29.2';
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 window.$=$;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2525,7 +2525,7 @@ async function srDocx(){
  if(SR.kop=='1')fs.push(['word/media/kop.jpg',b64u(KOPIMG.split(',')[1])]);if(SR.bdr=='1')fs.push(['word/media/bord.png',b64u(BORDERIMG.split(',')[1])]);return zipTulis(fs)}
 H.srw=()=>run(async()=>{const b=await srDocx(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(SR.jenis=='lpd'?'Laporan-Perjadin-':SR.jenis=='nota'?'Nota-Dinas-':'Surat-Dinas-')+(SR.no||SR.tgl||'baru').replace(/[^\w.-]+/g,'-')+'.docx';document.body.append(a);a.click();a.remove()});
 
-const MENU=[['dash','Dashboard','home'],['kalender','Kalender Kerja','calendar'],['pegawai','Data Pegawai','users'],['absensi','Absensi','clock'],['cuti','Cuti','file'],['ppabp','PPABP','wallet'],['keuangan','Keuangan','wallet'],['kompetensi','Pengembangan Kompetensi','book'],['outsourcing','Outsourcing','shield'],['presensi','Presensi','users'],['bmn','BMN','box'],['mph','MPH','file'],['kinerja','Kinerja','star'],['best','Best Employee','star'],['info','Pengumuman','bell'],['aturan','Peraturan','book'],['sktim','Pustaka Dokumen','folder'],['surat','Buat Surat','file'],['faq','FAQ','book'],['set','Pengaturan','sliders']];
+const MENU=[['dash','Dashboard','home'],['kalender','Kalender Kerja','calendar'],['pegawai','Data Pegawai','users'],['absensi','Absensi','clock'],['cuti','Cuti','file'],['ppabp','PPABP','wallet'],['keuangan','Keuangan','wallet'],['kompetensi','Pengembangan Kompetensi','book'],['outsourcing','Outsourcing','shield'],['presensi','Presensi','users'],['bmn','BMN','box'],['mph','MPH','file'],['kinerja','Kinerja','star'],['info','Pengumuman','bell'],['aturan','Peraturan','book'],['sktim','Pustaka Dokumen','folder'],['surat','Buat Surat','file'],['faq','FAQ','book'],['set','Pengaturan','sliders']];
 // Submenu tiap menu: [rute, label, khususAdmin]
 const SUB={
  mph:[['mph:dash','Dashboard'],['mph:','Matriks Peran Hasil']],
@@ -2543,16 +2543,15 @@ const SUB={
  kinerja:[['kinerja:nilai','Daftar Nilai'],['kinerja:rekap','Rekap per Pegawai']],
  info:[['info:','Semua Pengumuman']],
  aturan:[['aturan:','Semua Peraturan']],
- best:[['best:','Best Employee']],
  sktim:[['sktim:','SK Tim Kerja'],['sktim:sk','SK']],
  surat:[['surat:matel','Dashboard Surat'],['surat:dinas','Surat Dinas'],['surat:tugas','Surat Tugas'],['surat:nota','Nota Dinas'],['surat:lpd','Surat LPD']],
  faq:[['faq:','Semua Pertanyaan']],
- set:[['set:profil','Profil & Password'],['set:kerja','Pengaturan Kerja',1],['set:unit','Unit Kerja',1],['set:peran','Peran & Hak Akses',1],['set:katim','Ketua Tim Best Employee',1],['set:akun','Akun Pegawai',1],['set:drive','Berkas Google Drive',1],['set:riwayat','Riwayat Aktivitas',1]]
+ set:[['set:profil','Profil & Password'],['set:kerja','Pengaturan Kerja',1],['set:unit','Unit Kerja',1],['set:peran','Peran & Hak Akses',1],['set:akun','Akun Pegawai',1],['set:drive','Berkas Google Drive',1],['set:riwayat','Riwayat Aktivitas',1]]
 };
 const grp=r=>Object.keys(SUB).find(g=>SUB[g].some(s=>s[0]==r));
 // Daftar hak edit di Peran & Hak Akses mengikuti SUB otomatis: menu baru langsung muncul di sana
 const EDTREE=Object.keys(SUB).filter(g=>!['dash','set','faq','aturan','sktim','cuti','best'].includes(g));
-const MDEF=['kalender','absensi','cuti','ppabp','kinerja','bmn','info','aturan'],ROLEMENU=MENU.map(m=>m[0]).filter(k=>!['dash','set','faq'].includes(k)),KEP=['pegawai','absensi','mph','kinerja','best','cuti','kompetensi'];
+const MDEF=['kalender','absensi','cuti','ppabp','kinerja','bmn','info','aturan'],ROLEMENU=MENU.map(m=>m[0]).filter(k=>!['dash','set','faq'].includes(k)),KEP=['pegawai','absensi','mph','kinerja','cuti','kompetensi'];
 const TREE=[['dash'],['kalender'],['kepeg','Kepegawaian','users',KEP],['keuangan'],['outsourcing'],['bmn'],['info'],['aturan'],['sktim'],['surat'],['faq'],['set']];
 const peranPrev=p=>M.peran.find(r=>r.id==p.peran_id)||M.peran.find(r=>r.bawaan)||{menu:MDEF,edit:[]},menuPrev=p=>peranPrev(p).menu;
 const izin=k=>(me.role=='admin'||k=='dash'||k=='set'||k=='faq'||k=='best'||(me.menu||(IS_PREVIEW&&M.peran?menuPrev(me):MDEF)).includes(k));
