@@ -169,7 +169,7 @@ if(IS_PREVIEW){
  langganan:[{id:1,nama:'Internet IndiHome',kategori:'Internet',jumlah:274000,siklus:'Bulanan',tgl_tagih:Math.min(28,+TODAY.slice(8,10)+13),bulan_tagih:null,warna:'merah',keterangan:'Internet kantor',lunas:[]},{id:2,nama:'Listrik PLN',kategori:'Listrik & Air',jumlah:228000,siklus:'Bulanan',tgl_tagih:Math.min(28,+TODAY.slice(8,10)+3),bulan_tagih:null,warna:'langit',keterangan:'',lunas:[]},{id:3,nama:'Microsoft 365',kategori:'Langganan',jumlah:186000,siklus:'Bulanan',tgl_tagih:Math.min(28,+TODAY.slice(8,10)+11),bulan_tagih:null,warna:'ungu',keterangan:'',lunas:[]},{id:4,nama:'Domain dan Hosting',kategori:'Langganan',jumlah:950000,siklus:'Tahunan',tgl_tagih:15,bulan_tagih:+TODAY.slice(5,7),warna:'tosca',keterangan:'Perpanjangan tahunan',lunas:[]},{id:5,nama:'Air PDAM',kategori:'Listrik & Air',jumlah:51000,siklus:'Bulanan',tgl_tagih:1,bulan_tagih:null,warna:'biru',keterangan:'',lunas:[TODAY.slice(0,7)]}],kwitansi:[{id:1,nomor:'KW-001/2026',tanggal:ky('03-14'),penerima:'Grace Stanley',uraian:'Perjadin ST-012/2026 ke Samarinda',fungsi:'Pemeriksaan',perjadin_id:1,jumlah:3700000,file_path:null,file_name:null},
   {id:2,nomor:'KW-014/2026',tanggal:ky('06-02'),penerima:'CV Mitra Kantor',uraian:'Pengadaan ATK semester I',fungsi:'Tata Usaha',perjadin_id:null,jumlah:4250000,file_path:null,file_name:null},
   {id:3,nomor:'KW-022/2026',tanggal:ky('09-15'),penerima:'PT Jaringan Nusantara',uraian:'Langganan internet triwulan III',fungsi:'Infokom',perjadin_id:null,jumlah:9600000,file_path:null,file_name:null}],
- sk_dokumen:[],admin_profil:[],
+ sk_dokumen:[],sop_dokumen:[],admin_profil:[],
  pelatihan:[{id:1,kategori:'Non PFM',jenis:'rencana',nama:'E-Learning Penyelesaian Tagihan',pegawai_id:1,tahun:+TODAY.slice(0,4),bulan:6},{id:2,kategori:'Non PFM',jenis:'realisasi',nama:'E-Learning Penyelesaian Tagihan',pegawai_id:1,tahun:+TODAY.slice(0,4),bulan:7}],sk_tim:[],uang_makan_harian:[{id:1,pegawai_id:1,tanggal:dp(0),kode:'V'},{id:2,pegawai_id:2,tanggal:dp(0),kode:'DL'}],kehadiran_outsourcing:[{id:1,pegawai_id:4,tanggal:dp(0),shift:'P',jam_masuk:'06:55:00',jam_pulang:'15:05:00',menit_telat:0,durasi_menit:490,status:'hadir',catatan:'',sumber:'upload'},{id:2,pegawai_id:5,tanggal:dp(0),shift:'S',jam_masuk:'15:10:00',jam_pulang:null,menit_telat:10,durasi_menit:0,status:'terlambat',catatan:'Terlambat 10 menit; Tidak absen pulang',sumber:'upload'}],jadwal_security:['Andi Saputra','Rahmat Hidayat'].flatMap((nama,x)=>[0,1,2].map(i=>({id:100+x*3+i,tanggal:dp(i),nama,shift:['P','S','M'][(i+x)%3]}))),outsourcing_cuti:[{id:1,nama:'Rahmat Hidayat',bagian:'Security',jenis:'Tahunan',tgl_mulai:dp(1),tgl_selesai:dp(1),alasan:'Keperluan keluarga',pengganti:'Andi Saputra',status:'pending'}],simpeg_sandi:[1,2,3].map(i=>({id:i,pegawai_id:i,sandi:'123'})),unit_kerja:[{id:1,nama:'Tata Usaha'},{id:2,nama:'Keuangan'}],
  pegawai:[{id:1,nip:'1001',nama:'Grace Stanley',password_hash:h,status_kepegawaian:'PNS',golongan:'III/a',jabatan:'Staf Administrasi',unit_id:1,status:'Aktif',tgl_masuk:'2022-01-10',email:'grace@demo.id',telepon:'0812000001',saldo_cuti:9},{id:2,nip:'1002',nama:'Budi Santoso',password_hash:h,peran_id:2,status_kepegawaian:'PPPK',golongan:'II/c',jabatan:'Bendahara',unit_id:2,status:'Aktif',tgl_masuk:'2021-03-01',email:'budi@demo.id',telepon:'0812000002',saldo_cuti:9},{id:3,nip:'198508212007121001',nama:'Gerson Pararak, S.Si.,Apt.,M.H',password_hash:h,status_kepegawaian:'PNS',jabatan:'Kepala Balai Pengawas Obat dan Makanan di Balikpapan',unit_id:1,status:'Aktif',tgl_masuk:'2012-07-01',email:'',telepon:'',saldo_cuti:12},{id:4,nip:'2001',nama:'Andi Saputra',password_hash:h,jabatan:'Petugas Security',status:'Aktif',status_kepegawaian:'Outsourcing',bagian:'Security',saldo_cuti:12},{id:5,nip:'2002',nama:'Rahmat Hidayat',password_hash:h,jabatan:'Petugas Security',status:'Aktif',status_kepegawaian:'Outsourcing',bagian:'Security',saldo_cuti:12}],
  kalender_libur:[{id:1,tanggal:'2026-11-25',keterangan:'Hari Guru',jenis:'peringatan'},{id:2,tanggal:'2026-12-25',keterangan:'Hari Raya Natal',jenis:'libur'}],
@@ -201,7 +201,7 @@ const rpc=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error)throw error;
 const viaRpc=()=>!IS_PREVIEW&&!!token;
 const cutiRpc=(id,r)=>rpc('simpeg_cuti_simpan',{p_token:token,p_id:id,p_jenis:r.jenis,p_mulai:r.tgl_mulai,p_selesai:r.tgl_selesai,p_alasan:r.alasan,p_file:r.file_path||null,p_fname:r.file_name||null});
 const EDT={mph:['mph:'],kalender_libur:['kalender:bulan','kalender:tahun'],absensi:['absensi:d','absensi:a','absensi:f'],gaji:['gaji'],uang_makan:['makan'],uang_makan_harian:['makan'],lembur:['lembur'],penilaian:['kinerja:nilai'],pengumuman:['info:','info:bulan'],bmn:['bmn:','bmn:Tanah','bmn:Gedung dan Bangunan','bmn:Kendaraan','bmn:Peralatan dan Mesin','bmn:Aset Tetap Lainnya'],jadwal_security:['os:jadwal'],outsourcing_cuti:['os:cuti'],kehadiran_outsourcing:['os:hadir','pres:mesin','pres:dash'],wajah_pegawai:['pres:peg'],pegawai:['pegawai:','pegawai:Aktif','pegawai:Nonaktif','os:peg','pres:peg'],pelatihan:['komp:pfm','komp:nonpfm','komp:dise'],anggaran_fungsi:['keu:dash'],perjadin:['keu:perjadin'],kwitansi:['keu:kwitansi'],langganan:['keu:langganan'],master_pagu:['keu:pagu'],surat_log:['surat:dinas','surat:tugas','surat:nota','surat:lpd','surat:matel']};
-const EDX=['absensi:h','kinerja:rekap','komp:mpfm','komp:mnon'];
+const EDX=['absensi:h','kinerja:rekap','komp:mpfm','komp:mnon','pegawai:rotasi'];
 const edList=()=>me.edit||(IS_PREVIEW&&M.peran?peranPrev(me).edit:null)||[];
 const ed=r=>me.role=='admin'||edList().includes(r||cur);
 const edTbl=t=>me.role!='admin'&&edList().some(r=>(EDT[t]||[]).includes(r));
@@ -498,7 +498,7 @@ async function crud(c){
  const draw=()=>{const f=found(),n=Math.max(1,Math.ceil(f.length/PP));pg=Math.max(0,Math.min(pg,n-1));$('#tb').innerHTML=body(f.slice(pg*PP,(pg+1)*PP));$('#pgn').innerHTML=f.length>PP?`<span>${f.length} data · hal. ${pg+1} dari ${n}</span><button class="ib" title="Sebelumnya" ${pg?'':'disabled'} onclick="H.pg(-1)">‹</button><button class="ib" title="Berikutnya" ${pg<n-1?'':'disabled'} onclick="H.pg(1)">›</button>`:''};
  H.q=v=>{qs=v;pg=0;draw()};H.pg=n=>{pg+=n;draw()};
  H.csv=()=>{const f=found();if(!f.length)return toast('Tidak ada data untuk diekspor',1);unduh(`${c.title.replace(/[^A-Za-z]+/g,'-')}-${TODAY}.csv`,'﻿'+[(c.xc||c.cols).map(k=>k.l),...f.map(r=>(c.xc||c.cols).map(k=>k.f?k.f(r):esc(r[k.k])))].map(r=>r.map(csvSel).join(';')).join('\r\n'),'text/csv;charset=utf-8')};
- $(c.el||'#v').innerHTML=`${c.top?c.top():''}<div class="card">${c.el?`<h3>${c.title}</h3>`:''}<div class="bar"><div class="sr">${I('search')}<input placeholder="Cari..." oninput="H.q(this.value)"></div><div>${c.t=='lembur'?'':`<button class="btn g" onclick="H.csv()">${I('download')} Ekspor CSV</button>`} ${can(c.add)?`<button class="btn" onclick="H.f()">${I('plus')} Tambah</button>`:''}</div></div><div class="tw"><table><thead><tr>${c.cols.map(k=>`<th>${k.l}</th>`).join('')}<th></th></tr></thead><tbody id="tb"></tbody></table></div><div class="pgn" id="pgn"></div></div>`;
+ $(c.el||'#v').innerHTML=`${c.top?c.top():''}<div class="card">${c.el?`<h3>${c.title}</h3>`:''}<div class="bar"><div class="sr">${I('search')}<input placeholder="Cari..." oninput="H.q(this.value)"></div><div>${can(c.add)?`<button class="btn" onclick="H.f()">${I('plus')} Tambah</button>`:''}</div></div><div class="tw"><table><thead><tr>${c.cols.map(k=>`<th>${k.l}</th>`).join('')}<th></th></tr></thead><tbody id="tb"></tbody></table></div><div class="pgn" id="pgn"></div></div>`;
  draw();
 }
 H.f=id=>{const c=C;let r=id?c.rows.find(x=>x.id==id):(c.pre?.()||{});if(id&&c===CF.ospeg&&!r.bagian&&bagOs(r)!='Lainnya')r={...r,bagian:bagOs(r)};
@@ -1436,7 +1436,7 @@ const hitungLembur=(bln,thn,rows)=>{
   return{...o,G,nama:p.nama||'-',gol:p.golongan||'',t,ub,ul,hm,um,total:ub+ul+um}}).sort((a,b)=>pr(a.id)-pr(b.id));
 };
 H.hl=()=>{const m0=LF.m||C.rows.map(r=>r.tanggal.slice(0,7)).sort().pop()||TODAY.slice(0,7),b0=LF.b||m0.slice(5),y0=LF.y||m0.slice(0,4),ths=[...new Set([...lemburThn(),y0])].sort().reverse();
- modal('Hitung Lembur',`<div class='bar' style='margin:0 0 10px;justify-content:flex-start;gap:8px'><select id='hb' onchange='H.hlr()' style='width:auto;margin:0' aria-label='Bulan'>${BLN.map((n,i)=>`<option value='${pad(i+1)}' ${b0==pad(i+1)?'selected':''}>${n}</option>`).join('')}</select><select id='hy' onchange='H.hlr()' style='width:auto;margin:0' aria-label='Tahun'>${ths.map(y=>`<option ${y0==y?'selected':''}>${y}</option>`).join('')}</select></div><div id='hlb'></div><div class='fa' style='margin-top:12px'><button class='btn g' onclick='H.cm()'>Tutup</button><button class='btn' onclick='H.hlx()'>${I('download')} Ekspor CSV</button></div>`,1);$('#md .mc').classList.add('hl');H.hlr()};
+ modal('Hitung Lembur',`<div class='bar' style='margin:0 0 10px;justify-content:flex-start;gap:8px'><select id='hb' onchange='H.hlr()' style='width:auto;margin:0' aria-label='Bulan'>${BLN.map((n,i)=>`<option value='${pad(i+1)}' ${b0==pad(i+1)?'selected':''}>${n}</option>`).join('')}</select><select id='hy' onchange='H.hlr()' style='width:auto;margin:0' aria-label='Tahun'>${ths.map(y=>`<option ${y0==y?'selected':''}>${y}</option>`).join('')}</select></div><div id='hlb'></div><div class='fa' style='margin-top:12px'><button class='btn g' onclick='H.cm()'>Tutup</button></div>`,1);$('#md .mc').classList.add('hl');H.hlr()};
 H.hlr=()=>{const b=$('#hb').value,y=$('#hy').value,rs=hitungLembur(b,y,C.rows);H.hlD={b,y,rs};
  const tarif=o=>o.t?`${rp(o.t.biasa)}<br>${rp(o.t.libur)}`:`<small style='color:#b42318'>${o.gol?`Tarif golongan ${esc(o.gol)} belum diatur`:'Golongan belum diisi'}</small>`,
  tbl=(G,ls)=>{const A=ATURAN_LEMBUR[G],sum=k=>ls.reduce((a,o)=>a+o[k],0);
@@ -2230,7 +2230,7 @@ H.fxh=id=>run(async()=>{if(!await ask('Kembalikan tipe absen data ini menjadi WF
 
 // ===== Pengaturan > Berkas Google Drive: lihat, ubah nama, hapus berkas yang tersimpan di Drive =====
 let DRF=[],DRP=new Map(),DRQ='',DRO=0;
-const DRT=[['peraturan','Peraturan','judul'],['sk_tim','SK Tim Kerja','judul'],['sk_dokumen','SK (Pustaka Dokumen)','judul'],['lembur','Data dukung lembur','keterangan'],['kwitansi','Kwitansi','nomor']],
+const DRT=[['peraturan','Peraturan','judul'],['sk_tim','SK Tim Kerja','judul'],['sk_dokumen','SK (Pustaka Dokumen)','judul'],['sop_dokumen','SOP (Pustaka Dokumen)','judul'],['lembur','Data dukung lembur','keterangan'],['kwitansi','Kwitansi','nomor']],
  dUk=n=>n==null?'-':n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
 async function driveMgr(){
  if(!driveOn()){$('#v').innerHTML=`<div class="card"><h3>Berkas Google Drive</h3><p>Penyimpanan Google Drive belum diaktifkan. Isi URL Web App dan kunci rahasia di <b>Pengaturan Kerja</b> terlebih dahulu.</p></div>`;return}
@@ -2447,7 +2447,7 @@ const SUB={
  mph:[['mph:dash','Dashboard'],['mph:','Matriks Peran Hasil']],
  dash:[['dash:all','Ringkasan'],['dash:cuti','Pegawai Cuti'],['dash:agenda','Agenda & Pengumuman']],
  kalender:[['kalender:bulan','Kalender Bulanan'],['kalender:tahun','Daftar Setahun']],
- pegawai:[['pegawai:','Semua Pegawai'],['pegawai:Aktif','Pegawai Aktif'],['pegawai:Nonaktif','Pegawai Nonaktif'],['pegawai:fungsi','Per Fungsi']],
+ pegawai:[['pegawai:','Semua Pegawai'],['pegawai:Aktif','Pegawai Aktif'],['pegawai:Nonaktif','Pegawai Nonaktif'],['pegawai:fungsi','Per Fungsi'],['pegawai:rotasi','Rotasi Fungsi',1]],
  absensi:[['absensi:d','Detail Presensi'],['absensi:a','Akumulasi'],['absensi:f','Flexi Place'],['absensi:h','Kehadiran']],
  cuti:[['cuti:','Semua Pengajuan'],['cuti:pending','Menunggu'],['cuti:disetujui','Disetujui'],['cuti:ditolak','Ditolak']],
  ppabp:[['gaji','Penggajian'],['makan','Uang Makan'],['lembur','Lembur']],
@@ -2459,7 +2459,7 @@ const SUB={
  kinerja:[['kinerja:nilai','Daftar Nilai'],['kinerja:rekap','Rekap per Pegawai']],
  info:[['info:','Semua Pengumuman']],
  aturan:[['aturan:','Semua Peraturan']],
- sktim:[['sktim:','SK Tim Kerja'],['sktim:sk','SK']],
+ sktim:[['sktim:','SK Tim Kerja'],['sktim:sk','SK'],['sktim:sop','SOP']],
  surat:[['surat:matel','Dashboard Surat'],['surat:dinas','Surat Dinas'],['surat:tugas','Surat Tugas'],['surat:nota','Nota Dinas'],['surat:lpd','Surat LPD']],
  faq:[['faq:','Semua Pertanyaan']],
  set:[['set:profil','Profil & Password'],['set:kerja','Pengaturan Kerja',1],['set:unit','Unit Kerja',1],['set:peran','Peran & Hak Akses',1],['set:akun','Akun Pegawai',1],['set:drive','Berkas Google Drive',1],['set:riwayat','Riwayat Aktivitas',1]]
@@ -2489,6 +2489,9 @@ H.go=r=>{H.cm();nav(r)};
 const tandai=()=>{const g=grp(cur);document.querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('on',e.dataset.k==cur));document.querySelectorAll('[data-g],[data-b]').forEach(e=>{const x=e.dataset.g||e.dataset.b;e.classList.toggle('on',x==g||(x=='kepeg'&&KEP.includes(g)))});document.querySelectorAll('.sb nav,#md nav').forEach(n=>buka(n,g,true))};
 
 CF.sk={...CF.sktim,title:'SK',t:'sk_dokumen',top:()=>`<div class="card"><small>${me.role=='admin'?'Klik Tambah untuk mengunggah SK dalam bentuk PDF. Ukuran maksimal 20 MB.':'Klik ikon mata untuk melihat SK, atau ikon unduh untuk menyimpan PDF-nya.'}</small></div>`,fields:CF.sktim.fields.map(f=>f.k=='judul'?{...f,l:'Tentang'}:f),cols:CF.sktim.cols.map(c=>c.k=='judul'?{...c,l:'Tentang'}:c)};
+CF.sop={...CF.sktim,title:'SOP',t:'sop_dokumen',top:()=>`<div class="card"><small>${me.role=='admin'?'Klik Tambah untuk mengunggah SOP dalam bentuk PDF. Ukuran maksimal 20 MB.':'Klik ikon mata untuk melihat SOP, atau ikon unduh untuk menyimpan PDF-nya.'}</small></div>`,
+ fields:[{k:'nomor',l:'Nomor SOP',r:1},{k:'judul',l:'Judul SOP',r:1},{k:'fungsi',l:'Fungsi',o:()=>[['','- Umum -'],...BEF.map(x=>[x,x])]},{k:'tahun',l:'Tahun',t:'number'},{k:'keterangan',l:'Keterangan',t:'textarea'},{k:'file',l:'File PDF SOP (maksimal 20 MB)',t:'file'}],
+ cols:[{k:'nomor',l:'Nomor SOP'},{k:'judul',l:'Judul SOP'},{l:'Fungsi',f:r=>esc(r.fungsi||'Umum')},{k:'tahun',l:'Tahun'},{k:'keterangan',l:'Keterangan'},CF.sktim.cols.at(-1)]};
 // ===== PENCOCOKAN NAMA (impor MPH & presensi) =====
 const tokNama=s=>String(s||'').toLowerCase().split(',')[0].replace(/\b(apt|drs|dra|drg|dr|ir|hj|prof)\b\.?/g,' ').replace(/\b[sm]\.\s?(farm|si|sc|kom|e|h|ap|sos|t|tp|pt|km|kes|ked|ak|psi|pd|m)\b\.?|\ba\.\s?md\b\.?\s?[a-z]*/g,' ').replace(/[^a-z]+/g,' ').replace(/(.)\1+/g,'$1').trim().split(' ').filter(Boolean);
 // skor 4 sama persis, 3 kata sama, 2 awalan, 1 panggilan (akhiran). Dua calon berskor tertinggi = tidak ditebak.
@@ -2672,6 +2675,33 @@ H.mph_ma=(p,isRhk)=>{const a=mAt(p),last=a[a.length-1];a.push(isRhk?mRhk():p=='t
 H.mph_md=(p,i)=>{mAt(p).splice(i,1);mRe()};
 H.mph_msv=()=>run(async()=>{const d={...ME.d,tahun:+ME.d.tahun,no:+ME.d.no};if(!d.indikator.trim())return alert('Indikator Kinerja Utama wajib diisi');ME.id?await db.upd('mph',ME.id,d):await db.add('mph',d);MPHT=d.tahun;H.cm();await mph('')});
 H.mph_mx=id=>{if(confirm('Hapus IKU beserta seluruh timnya?'))run(async()=>{await db.del('mph',id);await mph('')})};
+// ===== ROTASI FUNGSI TAHUNAN (khusus admin; tabel rotasi_fungsi) =====
+let RTT=0,RTQ='',RTR=[],RTP=new Map();
+const rtSama=(a,b)=>[...a].sort().join()==[...b].sort().join();
+const rtBaris=id=>RTR.find(r=>r.pegawai_id==id&&r.tahun==RTT);
+const rtPilih=id=>RTP.get(id)||rtBaris(id)?.fungsi||PFD.get(id)||[];
+async function rotasiFungsi(muat=true){
+ if(me.role!='admin')return $('#v').innerHTML='<div class="card"><p class="em">Rotasi fungsi hanya untuk admin.</p></div>';
+ const kini=new Date().getFullYear();if(!RTT)RTT=new Date().getMonth()>=9?kini+1:kini;
+ if(muat){if(IS_PREVIEW&&!M.rotasi_fungsi)M.rotasi_fungsi=[];await refS();await fungsiMuat();RTR=await db.list('rotasi_fungsi');RTP=new Map()}
+ const ps=S.peg.filter(p=>p.status=='Aktif'&&p.status_kepegawaian!='Outsourcing').sort((a,b)=>a.nama.localeCompare(b.nama)),tampil=ps.filter(p=>p.nama.toLowerCase().includes(RTQ.toLowerCase()));
+ const thn=[...new Set([kini-1,kini,kini+1,RTT,...RTR.map(r=>r.tahun)])].sort();
+ const riw=id=>RTR.filter(r=>r.pegawai_id==id&&r.diterapkan).sort((a,b)=>b.tahun-a.tahun).map(r=>`<div style="white-space:nowrap"><b>${r.tahun}</b>: ${esc((r.fungsi_lama||[]).join(', ')||'-')} → ${esc((r.fungsi||[]).join(', ')||'-')}</div>`).join('')||'-';
+ $('#v').innerHTML=`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><h3 style="margin:0">Rotasi Fungsi Tahun <select aria-label="Tahun rotasi" style="width:auto;margin:0" onchange="H.rt_t(+this.value)">${thn.map(t=>`<option ${t==RTT?'selected':''}>${t}</option>`).join('')}</select></h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" style="margin:0" onclick="H.rt_s(false)">Simpan rencana</button><button class="btn" style="margin:0" onclick="H.rt_s(true)">Terapkan rotasi ${RTT}</button></div></div><small style="display:block;margin-top:8px">Centang fungsi baru tiap pegawai. Simpan rencana tidak mengubah fungsi yang berlaku; Terapkan rotasi menggantinya dan mencatat riwayat.</small></div>
+ <div class="card"><input aria-label="Cari nama" placeholder="Cari nama lalu Enter" value="${esc(RTQ).replace(/"/g,'&quot;')}" style="max-width:280px;margin:0 0 8px" onchange="H.rt_q(this.value)"><div class="tw"><table data-nodrag><thead><tr><th>Nama</th><th>Fungsi sekarang</th><th>Fungsi ${RTT}</th><th>Riwayat rotasi</th></tr></thead><tbody>${tampil.map(p=>{const b=rtBaris(p.id);return`<tr><td>${esc(p.nama)}${b?`<br><small>${b.diterapkan?'Sudah diterapkan':'Rencana tersimpan'}</small>`:''}</td><td>${esc((PFD.get(p.id)||[]).join(', ')||'-')}</td><td>${BEF.map(x=>`<label style="display:inline-flex;align-items:center;gap:4px;margin:0 12px 4px 0"><input type="checkbox" style="width:auto;margin:0" ${rtPilih(p.id).includes(x)?'checked':''} onchange="H.rt_c(${p.id},'${x}',this.checked)">${x}</label>`).join('')}</td><td><small>${riw(p.id)}</small></td></tr>`}).join('')||'<tr><td colspan="4">Tidak ada pegawai.</td></tr>'}</tbody></table></div></div>`}
+H.rt_t=t=>{RTT=t;RTP=new Map();rotasiFungsi(false)};
+H.rt_q=v=>{RTQ=v;rotasiFungsi(false)};
+H.rt_c=(id,x,on)=>{const a=rtPilih(id).filter(y=>y!=x);if(on)a.push(x);RTP.set(id,a)};
+H.rt_s=terap=>run(async()=>{
+ // diproses: pilihan yang diubah, ditambah rencana tersimpan saat diterapkan
+ if(!terap&&[...RTP.keys()].some(id=>rtBaris(id)?.diterapkan))return toast(`Rotasi ${RTT} sudah diterapkan untuk sebagian pegawai yang diubah. Pakai tombol Terapkan rotasi.`,1);
+ const ids=S.peg.filter(p=>p.status=='Aktif'&&p.status_kepegawaian!='Outsourcing').map(p=>p.id).filter(id=>{const b=rtBaris(id);return RTP.has(id)?(b||!rtSama(rtPilih(id),PFD.get(id)||[])):(terap&&b&&!b.diterapkan)});
+ if(!ids.length)return toast('Tidak ada perubahan');
+ if(terap&&!await ask(`Terapkan rotasi ${RTT} untuk ${ids.length} pegawai? Fungsi yang berlaku sekarang akan diganti.`))return;
+ for(const id of ids){const b=rtBaris(id),r={tahun:RTT,pegawai_id:id,fungsi:rtPilih(id),fungsi_lama:b?.diterapkan?b.fungsi_lama:(PFD.get(id)||[]),diterapkan:terap};
+  if(terap)await fungsiSimpan([{id,fungsi:r.fungsi}]);
+  b?await db.upd('rotasi_fungsi',b.id,r):await db.add('rotasi_fungsi',r)}
+ toast(terap?`Rotasi ${RTT} diterapkan`:'Rencana rotasi disimpan');await rotasiFungsi()});
 // ===== DATA PEGAWAI PER FUNGSI (kolom pegawai.fungsi) =====
 let PFF='',PFQ='',PFD=new Map(),PFP=new Map();
 // fungsi pegawai disimpan di kolom pegawai.fungsi
@@ -2711,6 +2741,7 @@ async function nav(k){
   else if(g=='absensi'){absTab=sub;sub=='a'?await absAkum():sub=='f'?await flexi():sub=='h'?await hadirPeg():await crud(CF.absensi)}
   else if(g=='kompetensi')await kompetensi(sub);
   else if(g=='pegawai'&&sub=='fungsi')await perFungsi();
+  else if(g=='pegawai'&&sub=='rotasi')await rotasiFungsi();
   else if(g=='pegawai'){if(me.role=='admin')await fungsiMuat().catch(e=>toast(e.message,1));await crud(CF.pegawai)}
   else if(g=='mph')await mph(sub);
   else if(g=='keuangan')await keuangan(sub);
@@ -2719,7 +2750,7 @@ async function nav(k){
   else if(g=='outsourcing')sub=='cuti'?await osCuti():sub=='peg'?await crud(CF.ospeg):sub=='hadir'?await kehadiran():await jadwal();
   else if(g=='surat')await suratForm(sub);
   else if(k=='kinerja:rekap')await rekapKinerja();
-  else{if(g=='bmn')BF.k=sub;FS=sub;await crud(CF[g=='sktim'&&sub=='sk'?'sk':g])}
+  else{if(g=='bmn')BF.k=sub;FS=sub;await crud(CF[g=='sktim'&&sub?sub:g])}
  });
 }
 let FS='';
