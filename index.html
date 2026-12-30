@@ -670,7 +670,7 @@ async function keuangan(sub){
   sisa=T.pagu-T.real,pct=T.pagu?T.real/T.pagu*100:null,
   bln=Array.from({length:12},(_,i)=>{const m=`${KY}-${pad(i+1)}`,v=jt(pj.filter(r=>(!KFN||r.fungsi==KFN)&&sudahPj(r)&&String(r.tgl_berangkat).startsWith(m)).map(r=>r.total))+jt(kw.filter(r=>(!KFN||r.fungsi==KFN)&&!r.perjadin_id&&String(r.tanggal).startsWith(m)).map(r=>r.jumlah));return{l:BLN[i].slice(0,3),v:Math.round(v/1e5)/10}}),
   tot=all.reduce((a,x)=>({pagu:a.pagu+x.pagu,pjr:a.pjr+x.pjr,kwl:a.kwl+x.kwl,real:a.real+x.real,sisa:a.sisa+x.sisa}),{pagu:0,pjr:0,kwl:0,real:0,sisa:0});
- $('#v').innerHTML=`<div class="card bar no-print"><div><h3>Dashboard Keuangan ${KY}</h3><small>Pagu dan realisasi anggaran per fungsi${KFN?' · '+esc(KFN):''}</small></div><div class="bar" style="margin:0">${selTahun([[ag,'tahun'],[pj,'tgl_berangkat'],[kw,'tanggal']])}${ed('keu:dash')?`<button class="btn" onclick="H.pagu()">${I('edit')} Atur pagu</button>`:''}<button class="btn g" onclick="print()">${I('printer')} Cetak</button></div></div>
+ $('#v').innerHTML=`<div class="card bar no-print"><div><h3>Dashboard Keuangan ${KY}</h3><small>Pagu dan realisasi anggaran per fungsi${KFN?' · '+esc(KFN):''}</small></div><div class="bar" style="margin:0">${selTahun([[ag,'tahun'],[pj,'tgl_berangkat'],[kw,'tanggal']])}${ed('keu:dash')?`<button class="btn" onclick="H.pagu()">${I('edit')} Atur pagu</button>`:''}<button class="btn g" onclick="H.cetak()">${I('printer')} Cetak</button></div></div>
  <div class="tabs no-print">${['',...FUNGSI].map(f=>`<button class="${f==KFN?'on':''}" onclick="H.keuf('f','${f}')">${f||'Semua fungsi'}</button>`).join('')}</div>
  ${kartu([['Pagu '+KY,rp(T.pagu)],['Realisasi',rp(T.real),T.plan?`Rencana perjadin ${rp(T.plan)} (belum dihitung)`:''],['Sisa pagu',`<span style="${sisa<0?'color:var(--no)':''}">${rp(sisa)}</span>`],['Serapan',pcs(pct),T.pagu?'':'Pagu belum diisi']])}
  <div class="keu-g"><div class="card" style="min-width:0"><h3>Anggaran per fungsi</h3><div class="tw"><table><thead><tr><th>Fungsi</th><th>Pagu</th><th>Perjadin</th><th>Kwitansi lain</th><th>Realisasi</th><th>Sisa</th><th>Serapan</th></tr></thead><tbody>${all.map(x=>`<tr${KFN==x.f?' style="background:var(--pl)"':''}><td><b>${x.f}</b></td><td class="keu-n">${rp(x.pagu)}</td><td class="keu-n">${rp(x.pjr)}</td><td class="keu-n">${rp(x.kwl)}</td><td class="keu-n"><b>${rp(x.real)}</b></td><td class="keu-n" style="${x.sisa<0?'color:var(--no)':''}">${rp(x.sisa)}</td><td>${pbar(x.pct)}</td></tr>`).join('')}<tr class="keu-t"><td>Total</td><td class="keu-n">${rp(tot.pagu)}</td><td class="keu-n">${rp(tot.pjr)}</td><td class="keu-n">${rp(tot.kwl)}</td><td class="keu-n">${rp(tot.real)}</td><td class="keu-n">${rp(tot.sisa)}</td><td>${pbar(tot.pagu?tot.real/tot.pagu*100:null)}</td></tr></tbody></table></div></div>
@@ -800,8 +800,8 @@ const kntCardDash=()=>{const ada=kantorAda(),rad=+S.set.radius_meter||100,adm=me
 async function presensi(sub){stopCam();await refS();
  if(sub=='mesin')return presMesin();if(sub=='dash')return presDash();return presPeg()}
 // ---- Mesin Absen ----
-async function presMesin(){if(!ed('pres:mesin'))return $('#v').innerHTML=presTolak('Akun ini tidak memiliki hak edit untuk Presensi › Mesin Absen. Hubungi admin untuk memberi hak tersebut di Pengaturan › Peran &amp; Hak Akses.');
- const pd=await presData(),{os}=pd;let wj=pd.wj;
+async function presMesin(){if(!KIOSK&&!ed('pres:mesin'))return $('#v').innerHTML=presTolak('Akun ini tidak memiliki hak edit untuk Presensi › Mesin Absen. Hubungi admin untuk memberi hak tersebut di Pengaturan › Peran &amp; Hak Akses.');
+ const pd=KIOSK?KIOSK.pd:await presData(),{os}=pd;let wj=pd.wj;
  if(viaRpc()&&me.role!='admin'){const k=await rpc('simpeg_list',{p_token:token,p_tabel:'wajah_kiosk'});wj=Object.fromEntries((k||[]).map(w=>[w.pegawai_id,w]))}
  const ref=os.filter(p=>p.status=='Aktif'&&wj[p.id]&&Array.isArray(wj[p.id].descriptors)).map(p=>({p,d:wj[p.id].descriptors.map(a=>Float32Array.from(a))}));
  $('#v').innerHTML=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:12px"><img src="${LOGO}" alt="" style="height:52px"><div><b style="font-size:18px">${esc(S.set.instansi||'Nama Instansi')}</b><br><small style="letter-spacing:.08em">ABSENSI PEGAWAI</small></div></div><div style="text-align:right"><b id="kzc" style="font-size:34px;line-height:1"></b><br><small id="kzd"></small></div></div>
@@ -820,7 +820,8 @@ ${me.role=='admin'?`
   if(!ref.length)say('Belum ada wajah terdaftar','Daftarkan wajah pegawai di menu Presensi › Pegawai','warn');else say('Silakan arahkan wajah Anda ke kamera',kzSub());
   let today=zNow().tgl,rows=Object.fromEntries((pd.hari||await db.list('kehadiran_outsourcing',{tanggal:today})).filter(r=>r.tanggal==today).map(r=>[r.pegawai_id,r])),last={},reset;
   const cocok=d=>{let b=null,m=9;ref.forEach(r=>r.d.forEach(x=>{const e=faceapi.euclideanDistance(d,x);if(e<m){m=e;b=r.p}}));return m<WAJAH_JARAK?b:null};
-  const catat=async(p,jr)=>{const n=zNow();if(n.tgl!=today){today=n.tgl;rows={}}const ex=rows[p.id];
+  const catat=async(p,jr)=>{if(KIOSK&&!IS_PREVIEW)return rpc('simpeg_absen_catat',{p_token:KIOSK.token,p_pegawai:p.id,p_lat:PRES.geo?.lat??null,p_lng:PRES.geo?.lng??null});
+   const n=zNow();if(n.tgl!=today){today=n.tgl;rows={}}const ex=rows[p.id];
    if(!ex){const tl=Math.max(0,mnt(n.jam)-mnt(String(S.set.jam_masuk||'08:00').slice(0,5))),r={pegawai_id:p.id,tanggal:n.tgl,jam_masuk:n.jam,menit_telat:tl,status:tl>0?'terlambat':'hadir',sumber:'wajah',...(jr!=null?{jarak_masuk:jr}:{})},a=await db.add('kehadiran_outsourcing',r);rows[p.id]={...r,id:a?.id};
     return[`Selamat datang, ${p.nama}`,`Absen masuk ${n.jam}${tl?` · terlambat ${tl} menit`:' · tepat waktu'}`,tl?'warn':'ok']}
    const jm=String(ex.jam_masuk||'').slice(0,5);if(!jm)return['Data masuk tidak lengkap','Hubungi admin','warn'];
@@ -984,7 +985,7 @@ const CF={
  aturan:{t:'peraturan',title:'Peraturan',bucket:'peraturan',opt:1,add:'a',edit:'a',del:'a',
   fields:[{k:'nomor',l:'Nomor peraturan',r:1},{k:'judul',l:'Judul / tentang',r:1},{k:'kategori',l:'Kategori (boleh lebih dari satu)',t:'kats'},{k:'tahun',l:'Tahun',t:'number'},{k:'kata_kunci',l:'Kata kunci (pisahkan dengan koma)'},{k:'file',l:'File PDF peraturan (opsional, maksimal 20 MB)',t:'file'},{k:'isi',l:'Isi / ringkasan peraturan',t:'textarea',r:1}]},
  bmn:{t:'bmn',title:'BMN',own:1,add:'a',edit:'a',del:'a',vf:r=>bmnVf(r),top:()=>bmnTop(),
-  fields:[{k:'kode_barang',l:'Kode barang',r:1},{k:'nup',l:'NUP'},{k:'nama_barang',l:'Nama barang',r:1},{k:'kategori',l:'Kategori',o:op(BKAT)},{k:'merek',l:'Merek / tipe'},{k:'tahun',l:'Tahun perolehan',t:'number'},{k:'nilai',l:'Nilai perolehan (Rp)',t:'number'},{k:'kondisi',l:'Kondisi',o:op(['Baik','Rusak Ringan','Rusak Berat'])},{k:'lokasi',l:'Lokasi / ruangan'},{k:'pegawai_id',l:'Pemegang (pegawai)',t:'number',a:1,o:()=>[['','- Tidak ada -'],...S.peg.map(p=>[p.id,p.nama])]},{k:'keterangan',l:'Keterangan'}],
+  fields:[{k:'kode_barang',l:'Kode barang',r:1},{k:'nup',l:'NUP'},{k:'nama_barang',l:'Nama barang',r:1},{k:'kategori',l:'Kategori',o:op(BKAT)},{k:'merek',l:'Merek / tipe'},{k:'tahun',l:'Tahun perolehan',t:'number'},{k:'nilai',l:'Nilai perolehan (Rp)',t:'number'},{k:'kondisi',l:'Kondisi',o:op(['Baik','Rusak Ringan','Rusak Berat'])},{k:'lokasi',l:'Lokasi / ruangan'},{k:'status_pakai',l:'Status pakai (khusus kendaraan)',o:()=>[['','Otomatis'],['Tersedia','Tersedia'],['Dipakai','Dipakai'],['Tidak tersedia','Tidak tersedia']]},{k:'pegawai_id',l:'Pemegang (pegawai)',t:'number',a:1,o:()=>[['','- Tidak ada -'],...S.peg.map(p=>[p.id,p.nama])]},{k:'keterangan',l:'Keterangan'}],
   cols:[{l:'Kode / NUP',f:r=>esc(r.kode_barang)+(r.nup?` / ${esc(r.nup)}`:'')},{k:'nama_barang',l:'Nama barang'},{k:'kategori',l:'Kategori'},{l:'Kondisi',f:r=>bd(r.kondisi)},{k:'lokasi',l:'Lokasi'},{l:'Pemegang',f:r=>r.pegawai_id?esc(pn(r.pegawai_id)):'-'},{l:'Nilai',f:r=>rp(r.nilai)}]},
  kinerja:{t:'penilaian',title:'Penilaian Kinerja',own:1,add:'a',edit:'a',del:'a',
   top:()=>{const g={};C.rows.forEach(r=>(g[r.aspek]??=[]).push(Number(r.skor)));const d=Object.entries(g).map(([l,a])=>({l,v:Math.round(a.reduce((x,y)=>x+y)/a.length)}));return d.length?`<div class="card"><h3>Rata-rata skor per aspek</h3>${bars(d)}</div>`:''},
@@ -1255,7 +1256,7 @@ function cal(){
  let eff=0,cells='<div></div>'.repeat(off);
  for(let d=1;d<=dim;d++){const s=`${ym}-${pad(d)}`,w=new Date(s+'T00:00').getDay(),e=ev.filter(x=>x.tanggal==s);if(isWork(s))eff++;
   cells+=`<div class="dc${warnaHari(e)||(w==0||(w==6&&S.set.hari_kerja!=6)?' we':'')}${s==TODAY?' td':''}" onclick="H.day('${s}')"><b>${d}</b>${e.map(x=>`<small>${esc(x.keterangan)}</small>`).join('')}${e[0]?`<i class="dot ${e[0].jenis}"></i>`:''}</div>`}
- $('#v').innerHTML=`<div class="card"><div class="bar"><div><span class="chip">${I('calendar')} ${BLN[cm]} ${cy}</span><span class="chip" style="color:var(--or)">${eff} hari efektif</span></div><div class="no-print"><button class="ib" onclick="H.yr(-1)">‹</button> <b>${cy}</b> <button class="ib" onclick="H.yr(1)">›</button> ${adm?`<button class="btn" onclick="H.kg()">${I('plus')} Tambah kegiatan</button> `:''}<button class="btn g" onclick="print()">${I('printer')} Cetak</button></div></div>
+ $('#v').innerHTML=`<div class="card"><div class="bar"><div><span class="chip">${I('calendar')} ${BLN[cm]} ${cy}</span><span class="chip" style="color:var(--or)">${eff} hari efektif</span></div><div class="no-print"><button class="ib" onclick="H.yr(-1)">‹</button> <b>${cy}</b> <button class="ib" onclick="H.yr(1)">›</button> ${adm?`<button class="btn" onclick="H.kg()">${I('plus')} Tambah kegiatan</button> `:''}<button class="btn g" onclick="H.cetak()">${I('printer')} Cetak</button></div></div>
  <div class="tabs no-print">${BLN.map((b,i)=>`<button class="${i==cm?'on':''}" onclick="H.mo(${i})">${b.slice(0,3)}</button>`).join('')}</div>
  <div class="cg" style="margin-top:14px">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<div class="dh">${x}</div>`).join('')}${cells}</div>
  <div class="lgd"><span><i class="dot libur"></i>Libur</span><span><i class="dot cuti_bersama"></i>Cuti bersama</span><span><i class="dot peringatan"></i>Peringatan (tetap masuk)</span><span><i class="dot kegiatan"></i>Kegiatan</span></div>${adm?'<small class="no-print">Klik tanggal untuk menambah atau menghapus hari libur.</small>':''}</div>
@@ -1562,6 +1563,18 @@ async function jadwal(){
  [JD,JC]=await Promise.all([db.list('jadwal_security'),db.list('outsourcing_cuti')]);
  JD=JD.map(j=>({...j,shift:kodeShift(j.shift)}));
  jadwalGambar()}
+// Cetak: bila jendela cetak diblokir (aplikasi dibuka di dalam bingkai/preview), unduh halaman siap cetak
+H.cetak=()=>{const gaya=document.createElement('style');gaya.textContent='@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}'+(cur=='os:jadwal'?'@page{size:A4 landscape;margin:8mm}':'')+'}';document.head.append(gaya);
+ let jalan=false;const tanda=()=>{jalan=true};addEventListener('beforeprint',tanda,{once:true});
+ try{window.print()}catch{}
+ setTimeout(()=>{removeEventListener('beforeprint',tanda);
+  if(!jalan){const css=[...document.querySelectorAll('style')].map(x=>x.outerHTML).join('');
+   unduh('cetak-'+cur.replace(/\W+/g,'-')+'.html',`<!doctype html><meta charset="utf-8"><title>Cetak</title>${css}<body><div id="app" style="display:block;position:static;padding:12px"><main style="overflow:visible">${$('#v').innerHTML}</main></div><script>onload=()=>setTimeout(()=>print(),500)<\/script>`,'text/html');
+   toast('Cetak diblokir di tampilan ini. File cetak diunduh: buka file tersebut untuk mencetak.',1)}
+  gaya.remove()},400)};
+
+// Tanggal merah: Minggu, Sabtu (bila 5 hari kerja), libur nasional, dan cuti bersama dari Kalender Kerja
+const liburJd=s=>{const l=S.libur.find(x=>x.tanggal==s&&(x.jenis=='libur'||x.jenis=='cuti_bersama'));if(l)return l.keterangan||'Hari libur';const d=new Date(s+'T00:00').getDay();return d==0?'Minggu':d==6&&+S.set.hari_kerja!=6?'Sabtu':''};
 function jadwalGambar(){
  const adm=ed(),ym=`${cy}-${pad(cm+1)}`,dim=hariBulan(ym),off=(new Date(cy,cm,1).getDay()+6)%7;
  const bln=JD.filter(j=>j.tanggal.startsWith(ym)),sec=pegSec().map(p=>p.nama),lain=[...new Set(bln.map(j=>j.nama).filter(n=>!secNama(n)))].sort(),nama=[...sec,...lain];
@@ -1569,9 +1582,9 @@ function jadwalGambar(){
  let cells='<div></div>'.repeat(off);
  for(let d=1;d<=dim;d++){const s=`${ym}-${pad(d)}`,lb=S.libur.find(l=>l.tanggal==s&&(l.jenis=='libur'||l.jenis=='cuti_bersama')),g={};
   bln.filter(j=>j.tanggal==s&&j.shift!='L').forEach(j=>(g[cutiOs(JC,j.nama,s)?'C':j.shift]??=[]).push(j.nama));
-  cells+=`<div class="dc jd${lb||new Date(s+'T00:00').getDay()==0?' we':''}${s==TODAY?' td':''}" onclick="H.jday('${s}')"><b${lb?' style="color:var(--no)"':''}>${d}</b>${Object.keys(g).sort((a,b)=>urut(a)-urut(b)).map(k=>`<small class="sf s${['P','S','M','C'].includes(k)?k:'X'}" title="${esc((SHIFT[k]||k)+': '+g[k].join(', '))}"><b>${esc(kd(k))}</b> <span>${g[k].map(n=>`<i>${esc(n)}</i>`).join('')}</span><em>${g[k].length}</em></small>`).join('')}</div>`}
- const tabel=nama.length?`<div class="tw"><table class="mx"><thead><tr><th>Nama</th>${Array.from({length:dim},(_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>${nama.map(n=>`<tr><td>${esc(n)}${lain.includes(n)?' <small>(tidak ada di Data Pegawai)</small>':''}</td>${Array.from({length:dim},(_,i)=>{const s=`${ym}-${pad(i+1)}`,j=bln.find(x=>nm(x.nama)==nm(n)&&x.tanggal==s);const c=cutiOs(JC,n,s);return`<td class="${adm?'jcl ':''}k${c?'C':esc(j?.shift||'')}"${adm?` data-n="${esc(n)}" data-d="${s}" onclick="H.jcl(this)"`:''}>${c?'CUTI':esc(kd(j?.shift||''))}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="em">Belum ada petugas security. Tambahkan di Data Pegawai Outsourcing dengan bagian Security.</p>';
- $('#v').innerHTML=`<div class="card"><div class="bar"><div><span class="chip">${I('calendar')} ${BLN[cm]} ${cy}</span><span class="chip">${nama.length} petugas</span></div><div class="no-print"><button class="ib" title="Tahun sebelumnya" onclick="H.jy(-1)">‹</button> <b>${cy}</b> <button class="ib" title="Tahun berikutnya" onclick="H.jy(1)">›</button> ${adm?`<button class="btn" onclick="H.jup()">${I('upload')} Upload jadwal</button> <button class="btn g" onclick="H.jtpl()">${I('download')} Unduh template</button> `:''}<button class="btn g" onclick="print()">${I('printer')} Cetak</button></div></div>
+  cells+=`<div class="dc jd${lb||new Date(s+'T00:00').getDay()==0?' we':''}${s==TODAY?' td':''}" onclick="H.jday('${s}')"><b${liburJd(s)?` style="color:var(--no)" title="${esc(liburJd(s))}"`:''}>${d}</b>${Object.keys(g).sort((a,b)=>urut(a)-urut(b)).map(k=>`<small class="sf s${['P','S','M','C'].includes(k)?k:'X'}" title="${esc((SHIFT[k]||k)+': '+g[k].join(', '))}"><b>${esc(kd(k))}</b> <span>${g[k].map(n=>`<i>${esc(n)}</i>`).join('')}</span><em>${g[k].length}</em></small>`).join('')}</div>`}
+ const tabel=nama.length?`<div class="tw"><table class="mx"><thead><tr><th>Nama</th>${Array.from({length:dim},(_,i)=>{const h=liburJd(`${ym}-${pad(i+1)}`);return`<th${h?` style="color:var(--no)" title="${esc(h)}"`:''}>${i+1}</th>`}).join('')}</tr></thead><tbody>${nama.map(n=>`<tr><td>${esc(n)}${lain.includes(n)?' <small>(tidak ada di Data Pegawai)</small>':''}</td>${Array.from({length:dim},(_,i)=>{const s=`${ym}-${pad(i+1)}`,j=bln.find(x=>nm(x.nama)==nm(n)&&x.tanggal==s);const c=cutiOs(JC,n,s);return`<td class="${adm?'jcl ':''}k${c?'C':esc(j?.shift||'')}"${adm?` data-n="${esc(n)}" data-d="${s}" onclick="H.jcl(this)"`:''}>${c?'CUTI':esc(kd(j?.shift||''))}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="em">Belum ada petugas security. Tambahkan di Data Pegawai Outsourcing dengan bagian Security.</p>';
+ $('#v').innerHTML=`<div class="card"><div class="bar"><div><span class="chip">${I('calendar')} ${BLN[cm]} ${cy}</span><span class="chip">${nama.length} petugas</span></div><div class="no-print"><button class="ib" title="Tahun sebelumnya" onclick="H.jy(-1)">‹</button> <b>${cy}</b> <button class="ib" title="Tahun berikutnya" onclick="H.jy(1)">›</button> ${adm?`<button class="btn" onclick="H.jup()">${I('upload')} Upload jadwal</button> <button class="btn g" onclick="H.jtpl()">${I('download')} Unduh template</button> `:''}<button class="btn g" onclick="H.cetak()">${I('printer')} Cetak</button></div></div>
  <div class="tabs no-print">${BLN.map((b,i)=>`<button class="${i==cm?'on':''}" onclick="H.jm(${i})">${b.slice(0,3)}</button>`).join('')}</div>
  <div class="cg" style="margin-top:14px">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<div class="dh">${x}</div>`).join('')}${cells}</div>
  <div class="lgd">${Object.keys(JS_DEF).map(k=>`<span><b>${k}</b> ${SHIFT[k]} ${jamSec(k)[0].replace(':','.')}–${jamSec(k)[1].replace(':','.')}</span>`).join('')}<span><b>OFF</b> Lepas jaga / libur (hanya di tabel)</span><span><b>CUTI</b> Cuti</span></div>${adm?'<small class="no-print">Klik tanggal untuk menambah atau menghapus petugas.</small>':''}</div>
@@ -2212,7 +2225,7 @@ function flexiRender(){
  const tgl=o=>FX.filter(t=>o[t].length).map(t=>`<span class="fx fx-${t}" style="display:inline-block;margin:2px 4px 2px 0">${t}: ${o[t].sort((a,b)=>a-b).join(', ')}</span>`).join('');
  $('#v').innerHTML=`<style>${UMCSS}</style>${absTabs()}
  <div class="st4"><div class="card"><small>Pegawai pengguna</small><h2>${R.length}</h2></div><div class="card"><small>WFH</small><h2>${cnt('WFH')}</h2></div><div class="card"><small>WFA</small><h2>${cnt('WFA')}</h2></div><div class="card"><small>Dinas</small><h2>${cnt('Dinas')}</h2></div></div>
- <div class="card"><div class="bar"><div class="bar" style="margin:0"><button class="ib" title="Bulan sebelumnya" onclick="H.fxm(-1)">‹</button><span class="chip">${I('calendar')} ${BLN[m-1]} ${y}</span><button class="ib" title="Bulan berikutnya" onclick="H.fxm(1)">›</button></div><div class="no-print"><select onchange="H.fxf(this.value)" style="width:auto;margin:0" aria-label="Jenis"><option value="">Semua jenis</option>${FX.map(t=>`<option ${t==FT?'selected':''}>${t}</option>`).join('')}</select> <button class="btn g" onclick="print()">${I('printer')} Cetak</button></div></div>
+ <div class="card"><div class="bar"><div class="bar" style="margin:0"><button class="ib" title="Bulan sebelumnya" onclick="H.fxm(-1)">‹</button><span class="chip">${I('calendar')} ${BLN[m-1]} ${y}</span><button class="ib" title="Bulan berikutnya" onclick="H.fxm(1)">›</button></div><div class="no-print"><select onchange="H.fxf(this.value)" style="width:auto;margin:0" aria-label="Jenis"><option value="">Semua jenis</option>${FX.map(t=>`<option ${t==FT?'selected':''}>${t}</option>`).join('')}</select> <button class="btn g" onclick="H.cetak()">${I('printer')} Cetak</button></div></div>
  <div class="cg" style="margin-top:14px">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<div class="dh">${x}</div>`).join('')}${cells}</div>
  <div class="lgd">${FX.map(t=>`<span class="fx fx-${t}" style="margin:0">${t}</span>`).join('')}<small class="no-print">Klik tanggal untuk melihat siapa saja${adm?' dan menambah data Flexi Place':''}.</small></div></div>
  <div class="card"><h3>Rekap pengguna Flexi Place · ${BLN[m-1]} ${y}</h3><div class="tw"><table><thead><tr><th>No</th><th>Pegawai</th><th>WFA</th><th>WFH</th><th>Dinas</th><th>Total</th><th>Tanggal (hari ke-)</th></tr></thead><tbody>${R.map((o,i)=>`<tr><td>${i+1}</td><td>${esc(o.n)}</td><td>${o.WFA.length}</td><td>${o.WFH.length}</td><td>${o.Dinas.length}</td><td><b>${o.t}</b></td><td>${tgl(o)}</td></tr>`).join('')||'<tr><td colspan="7" class="em">Belum ada pegawai yang memakai Flexi Place pada bulan ini</td></tr>'}</tbody></table></div><small>Sumber data: tipe absen pada menu Absensi (WFA, WFH, Dinas) dengan status hadir atau terlambat.</small></div>`}
@@ -2455,7 +2468,7 @@ const SUB={
  kompetensi:[['komp:pfm','Pelatihan PFM'],['komp:nonpfm','Pelatihan Non PFM'],['komp:dise','Diseminasi Pengawasan'],['komp:mpfm','Matriks PFM'],['komp:mnon','Matriks Non PFM']],
  presensi:[['pres:mesin','Mesin Absen'],['pres:dash','Dashboard'],['pres:peg','Pegawai']],
  outsourcing:[['os:peg','Data Pegawai',1],['os:jadwal','Jadwal Security'],['os:cuti','Cuti'],['os:hadir','Kehadiran']],
- bmn:[['bmn:','Semua BMN'],...BKAT.map(k=>['bmn:'+k,k])],
+ bmn:[['bmn:','Semua BMN'],...BKAT.map(k=>['bmn:'+k,k]),['bmn:service','Service Kendaraan'],['bmn:riwayat','Riwayat Pemakaian']],
  kinerja:[['kinerja:nilai','Daftar Nilai'],['kinerja:rekap','Rekap per Pegawai']],
  info:[['info:','Semua Pengumuman']],
  aturan:[['aturan:','Semua Peraturan']],
@@ -2479,14 +2492,16 @@ const pohonPeran=(menu,edit)=>{
 const peranPrev=p=>M.peran.find(r=>r.id==p.peran_id)||M.peran.find(r=>r.bawaan)||{menu:MDEF,edit:[]},menuPrev=p=>peranPrev(p).menu;
 const izin=k=>(me.role=='admin'||k=='dash'||k=='set'||k=='faq'||k=='best'||(me.menu||(IS_PREVIEW&&M.peran?menuPrev(me):MDEF)).includes(k));
 const lihat=k=>{const m=MENU.find(x=>x[0]==k);return !!m&&(!m[3]||me.role=='admin')&&(k=='absensi'||izin(k))};
-const gh=k=>{const m=MENU.find(x=>x[0]==k);let pdone=0;if(k=='cuti')return`<div class="sgw" data-w="cuti"><a class="grp" data-g="cuti" tabindex="0" onclick="H.go('cuti:')">${I(m[2])}<span>${m[1]}</span></a></div>`;return `<div class="sgw" data-w="${k}"><a class="grp" data-g="${k}" tabindex="0" aria-expanded="false" onclick="H.tg(this)">${I(m[2])}<span>${m[1]}</span>${I('chev')}</a><div class="sub">${((k=='keuangan'&&lihat('ppabp'))?[...(izin('keuangan')?SUB[k].slice(0,-1):[]),['@ppabp'],...(izin('keuangan')?SUB[k].slice(-1):[])]:SUB[k]).filter(s=>s[0]=='@ppabp'||((!s[2]||me.role=='admin'||(s[0]=='os:peg'&&ed('os:peg')))&&(k!='absensi'||izin(k)||s[0]=='absensi:h')&&(k!='keuangan'||izin('keuangan'))&&(k!='outsourcing'||izin('outsourcing'))&&(k!='surat'||s[0]=='surat:matel'||ed(s[0])))).map(([r,t])=>r=='@ppabp'?gh('ppabp'):(r=='os:peg'&&k=='outsourcing'&&lihat('presensi')?(pdone=1,gh('presensi')):'')+`<a data-k="${r}" tabindex="0" onclick="H.go('${r}')"><i class="dt"></i><span>${t}</span></a>`).join('')}${k=='outsourcing'&&lihat('presensi')&&!pdone?gh('presensi'):''}</div></div>`};
+const gh=k=>{const m=MENU.find(x=>x[0]==k);let pdone=0;if(k=='cuti')return`<div class="sgw" data-w="cuti"><a class="grp" data-g="cuti" tabindex="0" onclick="H.go('cuti:')">${I(m[2])}<span>${m[1]}</span></a></div>`;return `<div class="sgw" data-w="${k}"><a class="grp" data-g="${k}" tabindex="0" aria-expanded="false" onclick="H.tg(this)">${I(m[2])}<span>${m[1]}</span>${I('chev')}</a><div class="sub">${((k=='keuangan'&&lihat('ppabp'))?[...(izin('keuangan')?SUB[k].slice(0,-1):[]),['@ppabp'],...(izin('keuangan')?SUB[k].slice(-1):[])]:SUB[k]).filter(s=>s[0]=='@ppabp'||((!s[2]||me.role=='admin'||(s[0]=='os:peg'&&ed('os:peg')))&&(k!='absensi'||izin(k)||s[0]=='absensi:h')&&(k!='keuangan'||izin('keuangan'))&&(k!='outsourcing'||izin('outsourcing'))&&(k!='surat'||s[0]=='surat:matel'||ed(s[0])))).map(([r,t])=>r=='@ppabp'?gh('ppabp'):r=='bmn:service'?'':r=='bmn:Kendaraan'?ghKnd():(r=='os:peg'&&k=='outsourcing'&&lihat('presensi')?(pdone=1,gh('presensi')):'')+`<a data-k="${r}" tabindex="0" onclick="H.go('${r}')"><i class="dt"></i><span>${t}</span></a>`).join('')}${k=='outsourcing'&&lihat('presensi')&&!pdone?gh('presensi'):''}</div></div>`};
+// Kendaraan punya submenu sendiri di bawah BMN
+const ghKnd=()=>`<div class="sgw" data-w="bmnk"><a class="grp" data-g="bmnk" tabindex="0" aria-expanded="false" onclick="H.tg(this)"><i class="dt"></i><span>Kendaraan</span>${I('chev')}</a><div class="sub">${[['bmn:Kendaraan','Data Kendaraan'],['bmn:service','Service Kendaraan']].map(([r,t])=>`<a data-k="${r}" tabindex="0" onclick="H.go('${r}')"><i class="dt"></i><span>${t}</span></a>`).join('')}</div></div>`;
 const menuHtml=()=>TREE.map(([k,l,i,ch])=>ch?(ch.some(lihat)?`<div class="sgw" data-w="${k}"><a class="grp" data-g="${k}" tabindex="0" aria-expanded="false" onclick="H.tg(this)">${I(i)}<span>${l}</span>${I('chev')}</a><div class="sub">${ch.filter(lihat).map(gh).join('')}</div></div>`:''):(k=='keuangan'?lihat(k)||lihat('ppabp'):k=='outsourcing'?lihat(k)||lihat('presensi'):lihat(k))?gh(k):'').join('');
 // buka satu dropdown, tutup yang lain
 const setOpen=(w,o)=>{w.classList.toggle('open',o);w.firstElementChild.setAttribute('aria-expanded',o);if(!o)w.querySelectorAll('.sgw').forEach(c=>{c.classList.remove('open');c.firstElementChild.setAttribute('aria-expanded',false)})};
 const buka=(root,g,on)=>{root.querySelectorAll('.sgw').forEach(w=>setOpen(w,false));if(!on)return;let w=root.querySelector(`.sgw[data-w="${g}"]`);while(w){w.classList.add('open');w.firstElementChild.setAttribute('aria-expanded',true);w=w.parentNode.closest('.sgw')}};
 H.tg=a=>{const w=a.parentNode,o=!w.classList.contains('open');[...w.parentNode.children].filter(x=>x.classList.contains('sgw')).forEach(x=>setOpen(x,false));setOpen(w,o)};
 H.go=r=>{H.cm();nav(r)};
-const tandai=()=>{const g=grp(cur);document.querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('on',e.dataset.k==cur));document.querySelectorAll('[data-g],[data-b]').forEach(e=>{const x=e.dataset.g||e.dataset.b;e.classList.toggle('on',x==g||(x=='kepeg'&&KEP.includes(g)))});document.querySelectorAll('.sb nav,#md nav').forEach(n=>buka(n,g,true))};
+const tandai=()=>{const g=grp(cur);document.querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('on',e.dataset.k==cur));document.querySelectorAll('[data-g],[data-b]').forEach(e=>{const x=e.dataset.g||e.dataset.b;e.classList.toggle('on',x==g||(x=='kepeg'&&KEP.includes(g)))});document.querySelectorAll('.sb nav,#md nav').forEach(n=>buka(n,g,true));if(cur=='bmn:Kendaraan'||cur=='bmn:service')document.querySelectorAll('[data-w="bmnk"]').forEach(w=>setOpen(w,true))};
 
 CF.sk={...CF.sktim,title:'SK',t:'sk_dokumen',top:()=>`<div class="card"><small>${me.role=='admin'?'Klik Tambah untuk mengunggah SK dalam bentuk PDF. Ukuran maksimal 20 MB.':'Klik ikon mata untuk melihat SK, atau ikon unduh untuk menyimpan PDF-nya.'}</small></div>`,fields:CF.sktim.fields.map(f=>f.k=='judul'?{...f,l:'Tentang'}:f),cols:CF.sktim.cols.map(c=>c.k=='judul'?{...c,l:'Tentang'}:c)};
 CF.sop={...CF.sktim,title:'SOP',t:'sop_dokumen',top:()=>`<div class="card"><small>${me.role=='admin'?'Klik Tambah untuk mengunggah SOP dalam bentuk PDF. Ukuran maksimal 20 MB.':'Klik ikon mata untuk melihat SOP, atau ikon unduh untuk menyimpan PDF-nya.'}</small></div>`,
@@ -2702,6 +2717,51 @@ H.rt_s=terap=>run(async()=>{
   if(terap)await fungsiSimpan([{id,fungsi:r.fungsi}]);
   b?await db.upd('rotasi_fungsi',b.id,r):await db.add('rotasi_fungsi',r)}
  toast(terap?`Rotasi ${RTT} diterapkan`:'Rencana rotasi disimpan');await rotasiFungsi()});
+// ===== BMN > SERVICE KENDARAAN: dashboard (ganti oli, service rutin, sewa) =====
+const SVJ=['Ganti oli','Service rutin','Sewa','Lainnya'];let SV={brg:[],log:[],pj:[]};
+const svBoleh=()=>me.role=='admin'||ed('bmn:service');
+const svTgl=t=>t?String(t).split('-').reverse().join('-'):'-';
+async function servisDash(){if(IS_PREVIEW){M.kendaraan_service??=[];M.bmn_pinjam??=[]}
+ if(viaRpc()&&me.role!='admin')SV=await rpc('simpeg_service_data',{p_token:token});
+ else{const[brg,log,pj]=await Promise.all([db.list('bmn'),db.list('kendaraan_service'),db.list('bmn_pinjam')]);SV={brg:brg.filter(b=>b.kategori=='Kendaraan'),log,pj}}
+ const urut=[...SV.log].sort((a,b)=>String(b.tanggal).localeCompare(a.tanggal)||b.id-a.id),akhir=(id,j)=>urut.find(r=>r.bmn_id==id&&r.jenis==j),nm=id=>SV.brg.find(b=>b.id==id)?.nama_barang||'-',boleh=svBoleh(),hari=new Date(zNow().tgl);
+ const sel=r=>{if(!r)return'<span class="bd wn">Belum dicatat</span>';const n=Math.round((hari-new Date(r.tanggal))/864e5);return`${svTgl(r.tanggal)}<br><small>${n>0?n+' hari lalu':n==0?'hari ini':''}${r.km!=null?' · '+Number(r.km).toLocaleString('id-ID')+' km':''}</small>`};
+ const kt=(l,v)=>`<div class="card"><small>${l}</small><h2 style="margin:4px 0">${v}</h2></div>`,bln=zNow().tgl.slice(0,7);
+ $('#svd')?.remove();
+ $('#v').insertAdjacentHTML('afterbegin',`<div id="svd"><div class="st4" style="margin-bottom:14px">${kt('Jumlah kendaraan',SV.brg.length)}${kt('Belum ada catatan ganti oli',SV.brg.filter(b=>!akhir(b.id,'Ganti oli')).length)}${kt('Belum ada catatan service rutin',SV.brg.filter(b=>!akhir(b.id,'Service rutin')).length)}${kt('Biaya service & oli bulan ini',rp(SV.log.filter(r=>r.jenis!='Sewa'&&String(r.tanggal).startsWith(bln)).reduce((t,r)=>t+Number(r.biaya||0),0)))}</div>
+ <div class="card"><div class="bar" style="margin:0 0 8px"><h3 style="margin:0">Dashboard Service Kendaraan</h3>${boleh?'<button class="btn" style="margin:0" onclick="H.sv_f()">+ Catat service / sewa</button>':''}</div><div class="tw"><table data-nodrag><thead><tr><th>Kendaraan</th><th>Ganti oli terakhir</th><th>Service rutin terakhir</th><th>Sewa terakhir</th><th>Dipinjam terakhir</th></tr></thead><tbody>${SV.brg.map(b=>{const p=SV.pj.filter(r=>r.bmn_id==b.id).map(r=>r.tgl_pinjam).sort().pop();return`<tr><td>${esc(b.nama_barang)}<br><small>${esc(b.merek||'')}</small></td><td>${sel(akhir(b.id,'Ganti oli'))}</td><td>${sel(akhir(b.id,'Service rutin'))}</td><td>${sel(akhir(b.id,'Sewa'))}</td><td>${svTgl(p)}</td></tr>`}).join('')||'<tr><td colspan="5">Belum ada data kendaraan.</td></tr>'}</tbody></table></div>
+ <details style="margin-top:10px"><summary>Riwayat catatan (${urut.length})</summary><div class="tw"><table data-nodrag><thead><tr><th>Tanggal</th><th>Kendaraan</th><th>Jenis</th><th>Kilometer</th><th>Biaya</th><th>Keterangan</th>${me.role=='admin'?'<th></th>':''}</tr></thead><tbody>${urut.map(r=>`<tr><td>${svTgl(r.tanggal)}</td><td>${esc(nm(r.bmn_id))}</td><td>${esc(r.jenis)}</td><td>${r.km!=null?Number(r.km).toLocaleString('id-ID'):'-'}</td><td>${r.biaya!=null?rp(r.biaya):'-'}</td><td>${esc(r.keterangan||'-')}</td>${me.role=='admin'?`<td><button class="btn g" style="margin:0" onclick="H.sv_h(${r.id})">Hapus</button></td>`:''}</tr>`).join('')}</tbody></table></div></details></div></div>`)}
+H.sv_f=()=>modal('Catat service / sewa',`<form onsubmit="H.sv_s(event);return false"><label>Kendaraan<select name="bmn_id" required>${SV.brg.map(b=>`<option value="${b.id}">${esc(b.nama_barang)}</option>`).join('')}</select></label><label>Jenis<select name="jenis">${SVJ.map(j=>`<option>${j}</option>`).join('')}</select></label><label>Tanggal<input type="date" name="tanggal" value="${zNow().tgl}" max="${zNow().tgl}" required></label><label>Kilometer (opsional)<input type="number" min="0" name="km"></label><label>Biaya Rp (opsional)<input type="number" min="0" name="biaya"></label><label>Keterangan (opsional)<input name="keterangan" maxlength="300"></label><div class="fa"><button type="button" class="btn g" onclick="H.cm()">Batal</button><button class="btn">Simpan</button></div></form>`);
+H.sv_s=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));for(const k in d)if(d[k]==='')d[k]=null;d.bmn_id=+d.bmn_id;if(d.km!=null)d.km=+d.km;if(d.biaya!=null)d.biaya=+d.biaya;
+ run(async()=>{if(viaRpc()&&me.role!='admin')await rpc('simpeg_service_simpan',{p_token:token,p_data:d});else await db.add('kendaraan_service',d);H.cm();toast('Catatan tersimpan');await servisDash()})};
+H.sv_h=id=>run(async()=>{if(!await ask('Hapus catatan ini?'))return;await db.del('kendaraan_service',id);await servisDash()});
+
+// ===== BMN > RIWAYAT PEMAKAIAN: peminjaman & pengembalian kendaraan / peralatan =====
+const PJK=['Kendaraan','Peralatan dan Mesin'];let PJ={brg:[],log:[],peg:[]},PJQ='';
+const pjAktif=id=>PJ.log.find(r=>r.bmn_id==id&&!r.tgl_kembali);
+const pjNama=id=>PJ.peg.find(p=>p.id==id)?.nama||'-';
+const pjBoleh=()=>me.role=='admin'||ed('bmn:riwayat');
+async function riwayatPakai(muat=true){
+ if(muat){if(IS_PREVIEW)M.bmn_pinjam??=[];
+  if(viaRpc()&&me.role!='admin')PJ=await rpc('simpeg_pinjam_data',{p_token:token});
+  else{const[brg,log,peg]=await Promise.all([db.list('bmn'),db.list('bmn_pinjam'),db.list('pegawai')]);PJ={brg:brg.filter(b=>PJK.includes(b.kategori)),log,peg}}}
+ const q=PJQ.toLowerCase(),brg=id=>PJ.brg.find(b=>b.id==id)||{},boleh=pjBoleh();
+ const barang=PJ.brg.filter(b=>[b.nama_barang,b.merek,b.kode_barang,pjNama(b.pegawai_id),pjAktif(b.id)?pjNama(pjAktif(b.id).peminjam_id):''].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.nama_barang.localeCompare(b.nama_barang));
+ const log=PJ.log.filter(r=>[brg(r.bmn_id).nama_barang,pjNama(r.peminjam_id),r.keperluan].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(b.tgl_pinjam).localeCompare(a.tgl_pinjam)||b.id-a.id);
+ $('#v').innerHTML=`<div class="card"><h3 style="margin:0">Riwayat Pemakaian</h3><small>Peminjaman dan pengembalian kendaraan serta peralatan. Pemilik diambil dari isian Pemegang pada data BMN.</small><input aria-label="Cari" placeholder="Cari barang atau nama lalu Enter" value="${esc(PJQ).replace(/"/g,'&quot;')}" style="max-width:320px;margin:8px 0 0" onchange="H.pj_q(this.value)"></div>
+ <div class="card"><h3>Status barang</h3><div class="tw"><table data-nodrag><thead><tr><th>Barang</th><th>Kategori</th><th>Pemilik</th><th>Status</th>${boleh?'<th></th>':''}</tr></thead><tbody>${barang.map(b=>{const a=pjAktif(b.id),st=a?'Dipinjam':kndStatus({...b,dipinjam:false});return`<tr><td>${esc(b.nama_barang)}<br><small>${esc([b.merek,b.kode_barang,b.nup].filter(Boolean).join(' · '))}</small></td><td>${esc(b.kategori)}</td><td>${esc(b.pegawai_id?pjNama(b.pegawai_id):'-')}</td><td><span class="bd ${st=='Tersedia'?'ok':'wn'}">${esc(st)}</span>${a?`<br><small>${esc(pjNama(a.peminjam_id))} sejak ${esc(a.tgl_pinjam)}</small>`:''}</td>${boleh?`<td>${a?`<button class="btn g" style="margin:0" onclick="H.pj_k(${a.id})">Kembalikan</button>`:st=='Tersedia'?`<button class="btn" style="margin:0" onclick="H.pj_p(${b.id})">Pinjam</button>`:''}</td>`:''}</tr>`}).join('')||'<tr><td colspan="5">Belum ada kendaraan atau peralatan di data BMN.</td></tr>'}</tbody></table></div></div>
+ <div class="card"><h3>Track record</h3><div class="tw"><table data-nodrag><thead><tr><th>Barang</th><th>Pemilik</th><th>Peminjam</th><th>Dipinjam</th><th>Rencana kembali</th><th>Dikembalikan</th><th>Keperluan</th><th>Kondisi kembali</th></tr></thead><tbody>${log.map(r=>`<tr><td>${esc(brg(r.bmn_id).nama_barang||'-')}</td><td>${esc(brg(r.bmn_id).pegawai_id?pjNama(brg(r.bmn_id).pegawai_id):'-')}</td><td>${esc(pjNama(r.peminjam_id))}</td><td>${esc(r.tgl_pinjam)}</td><td>${esc(r.tgl_rencana||'-')}</td><td>${r.tgl_kembali?esc(r.tgl_kembali):'<span class="bd wn">Belum</span>'}</td><td>${esc(r.keperluan||'-')}</td><td>${esc(r.kondisi_kembali||'-')}${r.catatan?`<br><small>${esc(r.catatan)}</small>`:''}</td></tr>`).join('')||'<tr><td colspan="8">Belum ada peminjaman.</td></tr>'}</tbody></table></div></div>`}
+H.pj_q=v=>{PJQ=v;riwayatPakai(false)};
+const pjForm=(judul,isi,fn)=>modal(judul,`<form onsubmit="${fn};return false">${isi}<div class="fa"><button type="button" class="btn g" onclick="H.cm()">Batal</button><button class="btn">Simpan</button></div></form>`);
+H.pj_p=id=>pjForm('Pinjam: '+esc(PJ.brg.find(b=>b.id==id).nama_barang),`<label>Peminjam<select name="peminjam_id" required><option value="">- Pilih pegawai -</option>${PJ.peg.filter(p=>p.status!='Nonaktif').sort((a,b)=>a.nama.localeCompare(b.nama)).map(p=>`<option value="${p.id}">${esc(p.nama)}</option>`).join('')}</select></label><label>Tanggal pinjam<input type="date" name="tgl_pinjam" value="${zNow().tgl}" required></label><label>Rencana kembali<input type="date" name="tgl_rencana"></label><label>Keperluan<input name="keperluan" required></label>`,`H.pj_s(event,null,${id})`);
+H.pj_k=id=>pjForm('Pengembalian',`<label>Tanggal kembali<input type="date" name="tgl_kembali" value="${zNow().tgl}" min="${PJ.log.find(r=>r.id==id).tgl_pinjam}" required></label><label>Kondisi saat kembali<select name="kondisi_kembali"><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></label><label>Catatan<input name="catatan"></label>`,`H.pj_s(event,${id})`);
+H.pj_s=(e,id,bmn)=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));for(const k in d)if(d[k]==='')d[k]=null;if(!id){d.bmn_id=bmn;d.peminjam_id=+d.peminjam_id}
+ run(async()=>{if(!id&&d.tgl_rencana&&d.tgl_rencana<d.tgl_pinjam)throw new Error('Rencana kembali tidak boleh sebelum tanggal pinjam');
+  if(viaRpc()&&me.role!='admin')await rpc('simpeg_pinjam_simpan',{p_token:token,p_id:id,p_data:d});
+  else if(id){await db.upd('bmn_pinjam',id,d);await db.upd('bmn',PJ.log.find(r=>r.id==id).bmn_id,{kondisi:d.kondisi_kembali})}
+  else{if(pjAktif(bmn))throw new Error('Barang masih dipinjam');await db.add('bmn_pinjam',{...d,tgl_kembali:null})}
+  H.cm();toast(id?'Pengembalian tercatat':'Peminjaman tercatat');await riwayatPakai()})};
+
 // ===== DATA PEGAWAI PER FUNGSI (kolom pegawai.fungsi) =====
 let PFF='',PFQ='',PFD=new Map(),PFP=new Map();
 // fungsi pegawai disimpan di kolom pegawai.fungsi
@@ -2742,6 +2802,8 @@ async function nav(k){
   else if(g=='kompetensi')await kompetensi(sub);
   else if(g=='pegawai'&&sub=='fungsi')await perFungsi();
   else if(g=='pegawai'&&sub=='rotasi')await rotasiFungsi();
+  else if(g=='bmn'&&sub=='riwayat')await riwayatPakai();
+  else if(g=='bmn'&&sub=='service'){$('#v').innerHTML='';await servisDash()}
   else if(g=='pegawai'){if(me.role=='admin')await fungsiMuat().catch(e=>toast(e.message,1));await crud(CF.pegawai)}
   else if(g=='mph')await mph(sub);
   else if(g=='keuangan')await keuangan(sub);
@@ -2757,7 +2819,7 @@ let FS='';
 const saringDash=s=>{const d=$('#v .dg'),rc=[...d.querySelectorAll('.rc>.card')],pilih=s=='cuti'?rc.slice(0,1):rc.slice(1);$('#v').innerHTML='';pilih.forEach(c=>$('#v').append(c))};
 function calTahun(){
  const ev=S.libur.filter(l=>l.tanggal.startsWith(cy+'-')).sort((a,b)=>a.tanggal<b.tanggal?-1:1);
- $('#v').innerHTML=`<div class="card"><div class="bar"><h3 style="margin:0">Libur dan kegiatan ${cy}</h3><div class="no-print"><button class="ib" title="Tahun sebelumnya" onclick="H.th(-1)">‹</button><button class="ib" title="Tahun berikutnya" onclick="H.th(1)">›</button> <button class="btn g" onclick="print()">${I('printer')} Cetak</button></div></div>${ev.map(x=>`<div class="ev">${bdKal(x.jenis)}<span>${fmtD(x.tanggal)}</span><b>${esc(x.keterangan)}</b></div>`).join('')||'<p class="em">Belum ada data</p>'}</div>`;
+ $('#v').innerHTML=`<div class="card"><div class="bar"><h3 style="margin:0">Libur dan kegiatan ${cy}</h3><div class="no-print"><button class="ib" title="Tahun sebelumnya" onclick="H.th(-1)">‹</button><button class="ib" title="Tahun berikutnya" onclick="H.th(1)">›</button> <button class="btn g" onclick="H.cetak()">${I('printer')} Cetak</button></div></div>${ev.map(x=>`<div class="ev">${bdKal(x.jenis)}<span>${fmtD(x.tanggal)}</span><b>${esc(x.keterangan)}</b></div>`).join('')||'<p class="em">Belum ada data</p>'}</div>`;
 }
 H.th=n=>{cy+=n;calTahun()};
 async function rekapKinerja(){
@@ -2776,12 +2838,51 @@ function shell(){
 }
 H.menu=()=>{modal('Semua menu',`<div class="sb mm"><nav>${menuHtml()}</nav></div><div class="fa"><button class="btn g" onclick="H.cm()">Tutup</button></div>`);tandai()};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){const a=$('.ask .g');a?a.click():$('#md')&&H.cm()}else if(e.key=='Enter'&&e.target.tagName=='A'&&!e.target.href)e.target.click()});
+// ===== HALAMAN DEPAN TANPA LOGIN: Kendaraan Tersedia & Mesin Absen =====
+let KIOSK=null,HASH=location.hash; // alamat #kendaraan / #absen hanya dibuka saat pertama dimuat
+// Status barang: sedang dipinjam > pilihan admin > kondisi
+const kndStatus=r=>r.dipinjam?'Dipinjam':r.status_pakai||(r.kondisi!='Baik'?'Tidak tersedia':'Tersedia');
+const publik=(judul,isi)=>{$('#app').innerHTML=`<div style="max-width:960px;margin:0 auto;padding:16px"><div class="bar"><h2 style="margin:0">${judul}</h2><button class="btn g" onclick="H.depan()">Kembali</button></div>${isi}</div><div id="md"></div>`};
+H.depan=()=>{stopCam();const k=KIOSK;KIOSK=null;me=null;if(k?.token&&!IS_PREVIEW)rpc('simpeg_logout',{p_token:k.token}).catch(()=>0);
+ try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch{}login()};
+H.knd=()=>run(async()=>{const d=IS_PREVIEW?M.bmn.filter(r=>r.kategori=='Kendaraan').map(r=>{const a=(M.bmn_pinjam||[]).find(x=>x.bmn_id==r.id&&!x.tgl_kembali);return{id:r.id,nama:r.nama_barang,merek:r.merek,tahun:r.tahun,status:kndStatus({...r,dipinjam:!!a}),pinjam:a?.id,peminjam:a&&M.pegawai.find(p=>p.id==a.peminjam_id)?.nama,tgl:a?.tgl_pinjam,rencana:a?.tgl_rencana}}):await rpc('simpeg_publik_kendaraan');
+ KND=d;const n=d.filter(r=>r.status=='Tersedia').length,tg=t=>t?esc(String(t).split('-').reverse().join('-')):'-';
+ publik('Kendaraan Tersedia',`<p><b>${n}</b> dari ${d.length} kendaraan tersedia</p><div class="card"><div class="tw"><table data-nodrag><thead><tr><th>Kendaraan</th><th>Status</th><th>Dipakai oleh</th><th>Dipinjam sejak</th><th>Rencana kembali</th><th></th></tr></thead><tbody>${[...d].sort((a,b)=>(b.status=='Tersedia')-(a.status=='Tersedia')).map(r=>`<tr><td>${esc(r.nama)}<br><small>${esc([r.merek,r.tahun].filter(Boolean).join(' · '))}</small></td><td><span class="bd ${r.status=='Tersedia'?'ok':'wn'}">${esc(r.status)}</span></td><td>${esc(r.peminjam||'-')}</td><td>${tg(r.tgl)}</td><td>${tg(r.rencana)}</td><td>${r.status=='Tersedia'?`<button class="btn" style="margin:0" onclick="H.kndPakai(${r.id})">Pakai</button>`:r.pinjam?`<button class="btn g" style="margin:0" onclick="H.kndBalik(${r.id})">Kembalikan</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6">Belum ada data kendaraan.</td></tr>'}</tbody></table></div></div>`)});
+// Pakai / kembalikan dari halaman depan: identitas dipastikan dengan NIP dan password, tanpa masuk ke aplikasi
+let KND=[];
+const kndForm=(judul,isi,fn)=>modal(judul,`<form onsubmit="${fn};return false">${isi}<div class="fa"><button type="button" class="btn g" onclick="H.cm()">Batal</button><button class="btn">Simpan</button></div></form>`);
+const kndAkun='<label>NIP / Username<input name="u" required autocomplete="off"></label><label>Password<input name="p" type="password" required autocomplete="off"></label>';
+H.kndPakai=id=>kndForm('Pakai: '+esc(KND.find(r=>r.id==id).nama),`${kndAkun}<label>Rencana kembali<input type="date" name="tgl_rencana" min="${zNow().tgl}" required></label><label>Keperluan<input name="keperluan" required></label>`,`H.kndKirim(event,${id},false)`);
+H.kndBalik=id=>kndForm('Kembalikan: '+esc(KND.find(r=>r.id==id).nama),`<label>Kondisi saat kembali<select name="kondisi"><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></label><label>Keterangan (opsional)<input name="catatan" maxlength="300"></label>`,`H.kndKirim(event,${id},true)`);
+H.kndKirim=(e,id,balik)=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),r=KND.find(x=>x.id==id);run(async()=>{
+ if(IS_PREVIEW)M.bmn_pinjam??=[];
+ if(balik){if(IS_PREVIEW){await db.upd('bmn_pinjam',r.pinjam,{tgl_kembali:zNow().tgl,kondisi_kembali:d.kondisi,catatan:d.catatan.trim()||null});await db.upd('bmn',id,{kondisi:d.kondisi})}
+  else await rpc('simpeg_kendaraan_kembali',{p_id:r.pinjam,p_kondisi:d.kondisi,p_catatan:d.catatan.trim()||null})}
+ else{const u=d.u.trim(),hs=await sha(d.p);
+  if(IS_PREVIEW){const p=M.pegawai.find(x=>x.nip==u&&x.password_hash==hs&&x.status=='Aktif');if(!p)throw new Error('NIP atau password salah');await db.add('bmn_pinjam',{bmn_id:id,peminjam_id:p.id,tgl_pinjam:zNow().tgl,tgl_rencana:d.tgl_rencana,keperluan:d.keperluan,tgl_kembali:null})}
+  else{const{token:tk}=await rpc('simpeg_login',{p_nip:u,p_hash:hs});
+   try{await rpc('simpeg_kendaraan_pakai',{p_token:tk,p_bmn:id,p_rencana:d.tgl_rencana,p_keperluan:d.keperluan})}finally{await rpc('simpeg_logout',{p_token:tk}).catch(()=>0)}}}
+ H.cm();toast(balik?'Kendaraan dikembalikan':'Peminjaman tercatat');await H.knd()})};
+
+// Mesin Absen: masuk dengan akun outsourcing, kamera langsung terbuka. Akun tidak disimpan di perangkat.
+H.kios=()=>publik('Mesin Absen',`<form class="card" style="max-width:420px;margin:0 auto" onsubmit="H.kiosMasuk(event);return false"><p>Masuk dengan akun outsourcing Anda.</p><label>NIP / Username<input name="u" required autocomplete="username"></label><label>Password<input name="p" type="password" required autocomplete="current-password"></label><button class="btn w">Masuk dan buka kamera</button></form>`);
+H.kiosMasuk=e=>{e.preventDefault();const f=new FormData(e.target),u=f.get('u').trim(),p=f.get('p');run(async()=>{let d,tk=null;
+ if(IS_PREVIEW){const r=M.pegawai.find(x=>x.nip==u);if(!r||r.password_hash!==await sha(p))throw new Error('NIP atau password salah');
+  if(r.status_kepegawaian!='Outsourcing')throw new Error('Mesin Absen hanya untuk akun outsourcing');
+  d={set:M.pengaturan[0],pegawai:[r],wajah:(M.wajah_pegawai||[]).filter(w=>w.pegawai_id==r.id),hari:await db.list('kehadiran_outsourcing',{tanggal:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Makassar'})})}}
+ else{const x=await rpc('simpeg_login',{p_nip:u,p_hash:await sha(p)});tk=x.token;
+  try{d=await rpc('simpeg_absen_data',{p_token:tk})}catch(err){await rpc('simpeg_logout',{p_token:tk}).catch(()=>0);throw err}}
+ S.set=d.set;me={role:'kiosk'};PRES.os=d.pegawai;KIOSK={token:tk,pd:{os:d.pegawai,wj:Object.fromEntries(d.wajah.map(w=>[w.pegawai_id,w])),hari:d.hari}};
+ publik('Mesin Absen','<div id="v"></div>');await presMesin()})};
+
 async function start(){await refS();shell();cur='dash:all';nav(cur)}
 function login(){
  $('#app').innerHTML=`<div class="lw"><div class="card lc"><img src="${LOGO}" alt="Logo Balai POM di Balikpapan" style="height:96px;display:block;margin:0 auto 10px"><div class="lg c"><b>SATU Balai</b></div><p class="mt">Sistem Administrasi Terpadu Unit<br><small>Versi ${VERSI}</small></p>${IS_PREVIEW?'<div class="pv">Mode Preview Aktif</div>':''}
  <div class="tabs"><button class="on" id="t1" onclick="H.lt('a')">Admin</button><button id="t2" onclick="H.lt('p')">Pegawai</button></div>
  <form onsubmit="H.li(event);return false"><label id="lb">Email<input name="u" required autocomplete="username"></label><label>Password<input name="p" type="password" required autocomplete="current-password"></label><button class="btn w">Masuk</button></form>
+ <div class="qk"><button class="btn g" onclick="H.knd()">Kendaraan Tersedia</button><button class="btn g" onclick="H.kios()">Mesin Absen</button></div>
  ${IS_PREVIEW?'<div class="qk"><button class="btn g" onclick="H.qk(1)">Quick Login Admin</button><button class="btn g" onclick="H.qk(0)">Quick Login Pegawai</button></div>':''}</div></div>`;lr='a';
+ const hs=HASH;HASH='';if(hs=='#kendaraan')H.knd();else if(hs=='#absen')H.kios();
 }
 H.lt=r=>{lr=r;$('#t1').classList.toggle('on',r=='a');$('#t2').classList.toggle('on',r=='p');$('#lb').firstChild.nodeValue=r=='a'?'Email':'NIP / Username'};
 H.li=e=>{e.preventDefault();run(async()=>{const f=new FormData(e.target),u=f.get('u').trim(),p=f.get('p');
@@ -2892,3 +2993,4 @@ try{if('serviceWorker' in navigator){const b=new Blob([`self.addEventListener('i
  login();
 })();
 </script></body></html>
+
