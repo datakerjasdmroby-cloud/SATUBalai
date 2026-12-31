@@ -147,13 +147,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const TODAY=ymd(new Date()),BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const LB={lupa_absen:'Lupa absen',libur:'Libur',cuti_bersama:'Cuti bersama',peringatan:'Peringatan',kegiatan:'Kegiatan'};
+const LB={flexitime:'Flexitime',lupa_absen:'Lupa absen',libur:'Libur',cuti_bersama:'Cuti bersama',peringatan:'Peringatan',kegiatan:'Kegiatan'};
 const fmtD=s=>{const d=new Date(s+'T00:00');return`${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`};
 const rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID'),op=a=>a.map(x=>[x,x]),H=window.H={};
 const dur=(a,b)=>{if(!a||!b)return 0;const f=t=>{const[h,m]=t.split(':');return +h*60+ +m};let d=f(b)-f(a);if(d<=0)d+=1440;return d},fmtDur=m=>m?`${Math.floor(m/60)} jam ${m%60} menit`:'-';
 const IC={shield:'<path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',wallet:'<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',printer:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',check:'<path d="M20 6 9 17l-5-5"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',chev:'<path d="m9 18 6-6-6-6"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',folder:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>'};
 const I=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
-const bd=s=>`<span class="bd ${{hadir:'ok',disetujui:'ok',Aktif:'ok',terlambat:'wn',lupa_absen:'wn',pending:'wn',izin:'wn',cuti:'wn',Baik:'ok','Rusak Ringan':'wn',cuti_bersama:'or',peringatan:'pr',kegiatan:'ok',PNS:'pr',PPPK:'ok',Outsourcing:'or',sakit:'wn',libur:'pr'}[s]||''}">${esc(LB[s]||s)}</span>`;
+const bd=s=>`<span class="bd ${{hadir:'ok',disetujui:'ok',Aktif:'ok',terlambat:'wn',lupa_absen:'wn',flexitime:'ok',pending:'wn',izin:'wn',cuti:'wn',Baik:'ok','Rusak Ringan':'wn',cuti_bersama:'or',peringatan:'pr',kegiatan:'ok',PNS:'pr',PPPK:'ok',Outsourcing:'or',sakit:'wn',libur:'pr'}[s]||''}">${esc(LB[s]||s)}</span>`;
 const ILL='<svg viewBox="0 0 120 80" width="140" style="flex-shrink:0"><rect x="10" y="44" width="100" height="6" rx="3" fill="#4F6BDB"/><rect x="28" y="12" width="50" height="32" rx="4" fill="#1B1F3B"/><circle cx="92" cy="24" r="9" fill="#F3C9A8"/><rect x="83" y="33" width="19" height="22" rx="8" fill="#4F6BDB"/><rect x="36" y="50" width="4" height="26" fill="#8A90A6"/><rect x="82" y="50" width="4" height="26" fill="#8A90A6"/></svg>';
 
 // ===== DATA LAYER (memori lokal saat preview, Supabase saat produksi) =====
@@ -982,7 +982,7 @@ const CF={
   cols:[{k:'nip',l:'NIP'},{k:'nama',l:'Nama'},{k:'jabatan',l:'Jabatan'},{l:'Unit',f:r=>esc(S.unit.find(u=>u.id==r.unit_id)?.nama||'-')},{l:'Fungsi',f:r=>me.role=='admin'?`${esc((PFD.get(r.id)||[]).join(', ')||'-')} <button class="btn g" style="padding:2px 8px;margin:0" onclick="H.pf_e(${r.id})">Atur</button>`:'-'},{l:'Peran',f:r=>esc((S.peran||[]).find(x=>x.id==r.peran_id)?.nama||(S.peran||[]).find(x=>x.bawaan)?.nama||'-')},{l:'Status kepegawaian',f:r=>r.status_kepegawaian?bd(r.status_kepegawaian):'-'},{l:'Status',f:r=>bd(r.status)},{k:'saldo_cuti',l:'Sisa cuti'}]},
  absensi:{t:'absensi',title:'Absensi',own:1,vf:rs=>absVf(rs),add:'a',edit:'a',del:'a',
   top:()=>absTabs()+absFil()+(ed()?`<div class="card bar"><div><h3>Rekap presensi</h3><small>Unggah file Excel hasil ekspor e-presensi (.xlsx)</small></div><label class='btn'>${I('upload')} Upload presensi<input type='file' accept='.xlsx,.xls,.csv' hidden onchange='H.upa(this)'></label></div>`:`<div class="card bar"><div><h3>Absen hari ini</h3><small>${fmtD(TODAY)} · Jam kerja ${S.set.jam_masuk.slice(0,5)}–${S.set.jam_pulang.slice(0,5)} · flexi sampai ${batasMasuk()}</small></div><div class="bar" style="margin:0"><select id="tipe" aria-label="Tipe absen" style="width:auto;margin:0"><option>WFO</option><option>WFH</option><option>WFA</option><option>Dinas</option></select><button class="btn" onclick="H.abs('in')">${I('check')} Absen masuk</button> <button class="btn g" onclick="H.abs('out')">${I('logout')} Absen pulang</button></div></div>`),
-  fields:[PEG,{k:'tanggal',l:'Tanggal',t:'date',r:1},{k:'jam_masuk',l:'Jam masuk',t:'time'},{k:'jam_pulang',l:'Jam pulang',t:'time'},{k:'tipe_absen',l:'Tipe absen',o:op(['WFO','WFH','WFA','Dinas','Cuti','-'])},{k:'status',l:'Status',o:op(['hadir','terlambat','lupa_absen','izin','cuti','alpa'])},{k:'catatan',l:'Catatan'}],
+  fields:[PEG,{k:'tanggal',l:'Tanggal',t:'date',r:1},{k:'jam_masuk',l:'Jam masuk',t:'time'},{k:'jam_pulang',l:'Jam pulang',t:'time'},{k:'tipe_absen',l:'Tipe absen',o:op(['WFO','WFH','WFA','Dinas','Cuti','-'])},{k:'status',l:'Status',o:op(['hadir','terlambat','flexitime','lupa_absen','izin','cuti','alpa'])},{k:'catatan',l:'Catatan'}],
   cols:[{l:'Tanggal',f:r=>fmtD(r.tanggal)},{l:'Hari',f:r=>hariKet(r.tanggal)},PC,{l:'Masuk',f:r=>r.jam_masuk?.slice(0,5)||'-'},{l:'Pulang',f:r=>r.jam_pulang?.slice(0,5)||'-'},{k:'tipe_absen',l:'Tipe'},{l:'Status',f:r=>bd(r.status)},{k:'catatan',l:'Catatan'}]},
  cuti:{t:'pengajuan_cuti',title:'Cuti',bucket:'cuti',opt:1,vf:rs=>rs.filter(r=>!FS||r.status==FS),own:1,add:'all',edit:'all',del:'all',lock:r=>me.role!='admin'&&(r.status!='pending'||r.pegawai_id!=me.id),
   top:()=>`${me.role=='admin'?'':`<div class="card"><small>Sisa cuti tahunan</small><h2>${me.saldo_cuti} hari</h2></div>`}<div class="card bar no-print"><small>Tampilkan</small><div class="brush" style="margin:0">${[['','Semua'],['pending','Menunggu'],['disetujui','Disetujui'],['ditolak','Ditolak']].map(([k,t])=>`<button type="button" class="${FS==k?'on':''}" onclick="nav('cuti:${k}')">${t}</button>`).join('')}</div></div>`,
@@ -1092,7 +1092,7 @@ const hpSel=(p,x,mp)=>{const r=hpDinas(mp.get(p.id+'|'+x.s));return r||(hpCuti(p
 const hpHit=(p,mp,dd)=>{const o={rc:{},h:0,t:0,mt:0,f:0,lp:0,i:0,c:0,a:0,WFO:0,WFH:0,WFA:0,Dinas:0};
  // Hanya hari kerja yang dihitung (akhir pekan, libur nasional, dan cuti bersama dilewati)
  dd.forEach(x=>{if(x.off)return;const r=hpSel(p,x,mp);if(!r)return;
-  if(['hadir','terlambat','lupa_absen'].includes(r.status)){o.h++;if(r.status=='terlambat'){o.t++;const n=menitTelat(r),b=o.rc[x.s.slice(0,7)]??={m:0,tg:[]};o.mt+=n;b.m+=n;b.tg.push(+x.s.slice(8))}else if(r.status=='hadir'&&masukFlexi(r))o.f++;if(r.status=='lupa_absen'||(!r.dl&&x.s<TODAY&&(!r.jam_masuk||!r.jam_pulang)&&!/^Diinput admin/.test(r.catatan||'')))o.lp++;if(o[r.tipe_absen]!==undefined)o[r.tipe_absen]++}
+  if(['hadir','terlambat','flexitime','lupa_absen'].includes(r.status)){o.h++;if(r.status=='terlambat'){o.t++;const n=menitTelat(r),b=o.rc[x.s.slice(0,7)]??={m:0,tg:[]};o.mt+=n;b.m+=n;b.tg.push(+x.s.slice(8))}else if(r.status=='flexitime'||(r.status=='hadir'&&masukFlexi(r)))o.f++;if(r.status=='lupa_absen'||(!r.dl&&x.s<TODAY&&(!r.jam_masuk||!r.jam_pulang)&&!/^Diinput admin/.test(r.catatan||'')))o.lp++;if(o[r.tipe_absen]!==undefined)o[r.tipe_absen]++}
   else if(r.status=='izin')o.i++;else if(r.status=='cuti')o.c++;else if(r.status=='alpa')o.a++});return o};
 const HPC=[['Hadir','h'],['Terlambat','t'],['Flexitime','f'],['Total terlambat','mt'],['Lupa absen','lp'],['Izin','i'],['Cuti','c'],['Alpa','a'],['WFO','WFO'],['WFH','WFH'],['WFA','WFA'],['Dinas','Dinas']];
 // Flexitime: datang setelah jam masuk tetapi masih dalam batas toleransi (tidak terlambat)
@@ -1111,8 +1111,8 @@ const hpTw=()=>{const y=HP.m.slice(0,4),q=Math.floor((+HP.m.slice(5)-1)/3);
 const hpTh=()=>{const y=HP.th||HP.m.slice(0,4);return{y,ms:Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`),judul:`Tahun ${y}`}};
 // Keterangan saat pointer di atas Total terlambat: rincian per bulan
 const hpRinci=o=>Object.entries(o.rc).sort().map(([m,v])=>`${BLN[+m.slice(5)-1]} ${m.slice(0,4)}: ${fmtDur(v.m)} (${v.tg.length} kali, tgl ${v.tg.join(', ')})`).join('\n');
-const HSW={hadir:['#DDF3E4','#1b7f45'],terlambat:['#FFF1D6','#a8690a'],alpa:['#FCE0E0','#c0392b'],izin:['#FFE6D2','#b4561a'],cuti:['#DCE8FB','#2a5fb8']};
-const HSL={lupa_absen:'LA',hadir:'H',terlambat:'T',alpa:'A',izin:'I',cuti:'CUTI'};
+const HSW={flexitime:['#DDF3E4','#1b7f45'],hadir:['#DDF3E4','#1b7f45'],terlambat:['#FFF1D6','#a8690a'],alpa:['#FCE0E0','#c0392b'],izin:['#FFE6D2','#b4561a'],cuti:['#DCE8FB','#2a5fb8']};
+const HSL={flexitime:'F',lupa_absen:'LA',hadir:'H',terlambat:'T',alpa:'A',izin:'I',cuti:'CUTI'};
 // Warna sel kehadiran: [latar, teks, nama]. Urutan prioritas: cuti, dinas, WFA, jam tidak lengkap, telat, lainnya
 const HW={cuti:['#FF9A3C','#4a2200','Cuti'],dinas:['#8DBDF7','#0b2e63','Dinas'],wfa:['#F9B7D4','#8a1e55','WFA'],kurang:['#FFE94D','#5c4a00','Lupa absen'],telat:['#FFE0B8','#a8690a','Terlambat'],kosong:['#111827','#ffffff','Tidak absen']};
 const hpW=(r,x)=>{if(!r)return x&&!x.off&&!x.lb&&x.s<TODAY?HW.kosong:null;
@@ -1148,7 +1148,7 @@ function hpRender(){
 H.hpc=(pid,t)=>{const r=HD.find(x=>x.pegawai_id==pid&&x.tanggal==t),dc=!r&&hpCuti(pid,t),cat=r?.catatan||'';
  modal(`${esc(pn(pid))} · ${fmtD(t)}`,`<form onsubmit="H.hps(event,${pid},'${t}');return false">${dc?`<p class='lv'>Pegawai ini cuti disetujui pada tanggal ini. Isi jam hanya jika pegawai tetap bekerja.</p>`:''}<div class='g2'><label>Jam masuk<input type='time' name='ci' value='${jm5(r?.jam_masuk)}'></label><label>Jam pulang<input type='time' name='co' value='${jm5(r?.jam_pulang)}'></label></div>
  <label>Tipe absen<select name='tp'>${['','WFO','WFH','WFA','Dinas'].map(k=>`<option value='${k}' ${(r?.tipe_absen||'')==k?'selected':''}>${k||'-'}</option>`).join('')}</select></label>
- <label>Status<select name='st'><option value=''>Otomatis dari jam (hadir / terlambat)</option>${['hadir','terlambat','lupa_absen','izin','cuti','alpa'].map(k=>`<option value='${k}' ${r&&r.status==k?'selected':''}>${k.replace('_',' ')}</option>`).join('')}</select></label>
+ <label>Status<select name='st'><option value=''>Otomatis dari jam (hadir / terlambat)</option>${['hadir','terlambat','flexitime','lupa_absen','izin','cuti','alpa'].map(k=>`<option value='${k}' ${r&&r.status==k?'selected':''}>${k.replace('_',' ')}</option>`).join('')}</select></label>
  <label>Catatan<input name='cat' value="${esc(cat.replace(/^Diinput admin\.?\s*/,''))}"></label><div class='fa'>${r?`<button type='button' class='btn g' onclick="H.hph(${r.id})">Hapus</button>`:''}<button type='button' class='btn g' onclick='H.cm()'>Batal</button><button class='btn'>Simpan</button></div></form>`)};
 H.hps=(e,pid,t)=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{
  const ci=f.get('ci')||null,co=f.get('co')||null,tp=f.get('tp')||null;let st=f.get('st');
@@ -1239,7 +1239,7 @@ async function dash(){
  const jaga=await db.jaga().catch(()=>null);
  // Cuti petugas outsourcing (disetujui + yang tercatat di Kehadiran) ikut tampil di kartu Pegawai cuti
  const oc=await Promise.all([db.list('outsourcing_cuti').catch(()=>[]),db.list('kehadiran_outsourcing').catch(()=>[])]).then(([c,h])=>[...c.filter(x=>x.status=='disetujui'),...dariHadir(h,c)].map(x=>({...x,os:1}))).catch(()=>[]);
- const hd=a=>['hadir','terlambat','lupa_absen'].includes(a.status)&&(!a.tipe_absen||['WFO','WFH','WFA','Dinas'].includes(a.tipe_absen)),m=TODAY.slice(0,7),aktif=S.peg.filter(p=>p.status=='Aktif').length;
+ const hd=a=>['hadir','terlambat','flexitime','lupa_absen'].includes(a.status)&&(!a.tipe_absen||['WFO','WFH','WFA','Dinas'].includes(a.tipe_absen)),m=TODAY.slice(0,7),aktif=S.peg.filter(p=>p.status=='Aktif').length;
  const avg=ps.length?Math.round(ps.reduce((s,x)=>s+Number(x.skor),0)/ps.length):0,pend=cu.filter(x=>x.status=='pending').length,done=cu.filter(x=>x.status=='disetujui').length;
  let dn,bk='';
  if(adm){const dt=ab.some(a=>a.tanggal==TODAY)?TODAY:(ab.map(a=>a.tanggal).sort().pop()||TODAY),hh=ab.filter(a=>a.tanggal==dt&&hd(a)),h=hh.length,p=aktif?Math.min(100,Math.round(h/aktif*100)):0;bk=['WFO','WFH','WFA','Dinas'].map(t=>`${t} ${hh.filter(a=>a.tipe_absen==t).length}`).join(' · ');
@@ -1447,7 +1447,7 @@ async function absAkum(){
  const rs=rows.filter(r=>(absMo=='all'||r.tanggal.startsWith(absMo))&&isWork(r.tanggal)),g={},P=['WFO','WFH','WFA','Dinas'];
  rs.forEach(r=>{const o=g[r.pegawai_id]??={h:0,t:0,p:0,WFO:0,WFH:0,WFA:0,Dinas:0,c:0,i:0,a:0};
   // Hanya hari kerja yang dihitung. Hadir: status hadir/terlambat, atau WFH/WFA/Dinas. % Hadir sampai hari ini.
-  const hadir=['hadir','terlambat','lupa_absen'].includes(r.status)||(['WFH','WFA','Dinas'].includes(r.tipe_absen)&&r.status!='cuti'&&(r.status!='alpa'||r.tipe_absen=='Dinas'));
+  const hadir=['hadir','terlambat','flexitime','lupa_absen'].includes(r.status)||(['WFH','WFA','Dinas'].includes(r.tipe_absen)&&r.status!='cuti'&&(r.status!='alpa'||r.tipe_absen=='Dinas'));
   if(hadir){r.status=='terlambat'&&r.tipe_absen!='Dinas'?o.t++:o.h++;if(P.includes(r.tipe_absen))o[r.tipe_absen]++;if(r.tanggal<=TODAY)o.p++}else if(r.status=='cuti')o.c++;else if(r.status=='izin')o.i++;else if(r.status=='alpa')o.a++});
  const wd=absMo!='all'?wdays(absMo):0,ln=Object.entries(g).sort((a,b)=>pr(a[0])-pr(b[0]));
  $('#v').innerHTML=`${absTabs()}<div class='card'><div class='bar'><div><h3 style='margin:0'>Akumulasi kehadiran</h3><small>${adm?'Seluruh pegawai':esc(me.nama)}</small></div><select onchange='H.am(this.value)' style='width:auto;margin:0'><option value='all' ${absMo=='all'?'selected':''}>Semua bulan</option>${ms.map(m=>`<option value='${m}' ${m==absMo?'selected':''}>${BLN[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('')}</select></div><div class='tw'><table><thead><tr><th>Pegawai</th><th>Hadir</th><th>Terlambat</th><th>WFO</th><th>WFH</th><th>WFA</th><th>Dinas</th><th>Cuti</th><th>Izin</th><th>Alpa</th>${wd?'<th>% Hadir</th>':''}</tr></thead><tbody>${ln.map(([id,o])=>`<tr><td>${esc(pn(id))}</td><td>${o.h}</td><td>${o.t}</td><td>${o.WFO}</td><td>${o.WFH}</td><td>${o.WFA}</td><td>${o.Dinas}</td><td>${o.c}</td><td>${o.i}</td><td>${o.a}</td>${wd?`<td><b>${Math.min(100,o.p/wd*100).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})}%</b></td>`:''}</tr>`).join('')||'<tr><td colspan="11" class="em">Belum ada data</td></tr>'}</tbody></table></div></div>`;
@@ -1472,7 +1472,7 @@ const cekLembur=r=>{
  const a=LMABS[r.pegawai_id+'|'+r.tanggal];
  if(!a)return{ok:false,msg:'Tidak ada presensi pada tanggal ini'};
  const m=mntL(a.jam_masuk),p=mntL(a.jam_pulang);
- if(m==null&&p==null)return{ok:false,msg:'Presensi tidak lengkap'+(a.status&&!['hadir','terlambat','lupa_absen'].includes(a.status)?' ('+a.status+')':'')};
+ if(m==null&&p==null)return{ok:false,msg:'Presensi tidak lengkap'+(a.status&&!['hadir','terlambat','flexitime','lupa_absen'].includes(a.status)?' ('+a.status+')':'')};
  if(m==null)return{ok:false,msg:'Presensi tidak ada jam masuk'};
  if(p==null)return{ok:false,msg:'Presensi belum ada jam pulang'};
  const A=mntL(r.jam_mulai);let B=mntL(r.jam_selesai);if(A==null||B==null)return{ok:true};
@@ -2196,7 +2196,7 @@ const umMap=ym=>{const mp={};UMOV=new Set();UMD.forEach(r=>{if(r.tanggal.startsW
    const q=c.pegawai_id+'|'+s;if(mp[q]&&mp[q]!='V')continue;mp[q]=c.jenis=='Izin'?'IZIN':'CUTI';UMOV.add(q)}});return mp};
 const umHit=(p,ym,hk)=>{
  const mm=umMap(ym),m=Object.keys(mm).filter(q=>q.startsWith(p.id+'|')).map(q=>({kode:mm[q]})),c=k=>m.filter(r=>r.kode==k).length,jp=String(S.set.jam_pulang||'16:00').slice(0,5);
- const ab=UMA.filter(a=>a.pegawai_id==p.id&&a.tanggal.startsWith(ym)),hd=ab.filter(a=>['hadir','terlambat','lupa_absen'].includes(a.status));
+ const ab=UMA.filter(a=>a.pegawai_id==p.id&&a.tanggal.startsWith(ym)),hd=ab.filter(a=>['hadir','terlambat','flexitime','lupa_absen'].includes(a.status));
  const o={v:c('V'),cuti:c('CUTI'),izin:c('IZIN'),tk:c('TK'),tugas:c('DL')+c('DK'),telat:ab.filter(a=>a.status=='terlambat'&&a.tipe_absen!='Dinas').length,
   pa:hd.filter(a=>a.jam_pulang&&a.jam_pulang.slice(0,5)<jp).length,
   lupa:hd.filter(a=>a.status=='lupa_absen'||(a.tanggal<TODAY&&(!a.jam_masuk||!a.jam_pulang)&&!/^Diinput admin/.test(a.catatan||''))).length,
@@ -2241,7 +2241,7 @@ H.umo=()=>run(async()=>{
  umPeg().forEach(p=>dd.forEach(x=>{if(x.off||x.s>TODAY||mp.has(p.id+'|'+x.s))return;
   const a=UMA.find(z=>z.pegawai_id==p.id&&z.tanggal==x.s),c=cuti.find(z=>z.pegawai_id==p.id&&x.s>=z.tgl_mulai&&x.s<=z.tgl_selesai);let k='';
   if(c)return;
-  else if(a&&['hadir','terlambat','lupa_absen'].includes(a.status))k=a.tipe_absen=='Dinas'?'DINAS':'V';
+  else if(a&&['hadir','terlambat','flexitime','lupa_absen'].includes(a.status))k=a.tipe_absen=='Dinas'?'DINAS':'V';
   else if(a&&a.status=='cuti')k='CUTI';else if(a&&a.status=='izin')k='IZIN';
   if(k)rows.push({pegawai_id:p.id,tanggal:x.s,kode:k})}));
  if(!rows.length)return toast('Tidak ada data presensi atau cuti yang bisa diisi',1);
@@ -2280,7 +2280,7 @@ H.umx=()=>run(async()=>{
 // ===== MONITORING FLEXI PLACE (WFA / WFH / DINAS), bagian dari menu Absensi =====
 const FX=['WFA','WFH','Dinas'];let FM=TODAY.slice(0,7),FT='',FR=[];
 async function flexi(){FR=await db.list('absensi');flexiRender()}
-const fxOk=a=>FX.includes(a.tipe_absen)&&['hadir','terlambat','lupa_absen'].includes(a.status);
+const fxOk=a=>FX.includes(a.tipe_absen)&&['hadir','terlambat','flexitime','lupa_absen'].includes(a.status);
 function flexiRender(){
  const adm=ed(),[y,m]=FM.split('-').map(Number),dim=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+6)%7;
  const rs=FR.filter(a=>fxOk(a)&&a.tanggal.startsWith(FM)&&(!FT||a.tipe_absen==FT)),cnt=t=>rs.filter(a=>a.tipe_absen==t).length;
@@ -2302,7 +2302,7 @@ H.fxd=s=>{const adm=ed(),e=FR.filter(a=>a.tanggal==s&&fxOk(a));
  modal(fmtD(s),`${e.map(a=>`<div class="ev"><span class="fx fx-${a.tipe_absen}" style="margin:0">${a.tipe_absen}</span><b>${esc(pn(a.pegawai_id))}</b>${adm?`<button class="ib no" title="Kembalikan ke WFO" onclick="H.fxh(${a.id})">${I('trash')}</button>`:''}</div>`).join('')||'<p class="em">Tidak ada yang memakai Flexi Place pada tanggal ini</p>'}${adm?`<form onsubmit="H.fxa(event,'${s}');return false" style="margin-top:12px"><label>Pegawai<select name="p">${S.peg.filter(p=>p.status=='Aktif'&&p.status_kepegawaian!='Outsourcing').map(p=>`<option value="${p.id}">${esc(p.nama)}</option>`).join('')}</select></label><label>Jenis<select name="t">${FX.map(t=>`<option>${t}</option>`).join('')}</select></label><div class="fa"><button type="button" class="btn g" onclick="H.cm()">Tutup</button><button class="btn">Tambah</button></div></form>`:`<div class="fa"><button class="btn g" onclick="H.cm()">Tutup</button></div>`}`)};
 H.fxa=(e,s)=>{e.preventDefault();const f=new FormData(e.target),pid=+f.get('p'),t=f.get('t');run(async()=>{
  const x=FR.find(a=>a.pegawai_id==pid&&a.tanggal==s);
- if(x)await db.upd('absensi',x.id,{tipe_absen:t,status:['hadir','terlambat','lupa_absen'].includes(x.status)?x.status:'hadir'});
+ if(x)await db.upd('absensi',x.id,{tipe_absen:t,status:['hadir','terlambat','flexitime','lupa_absen'].includes(x.status)?x.status:'hadir'});
  else await db.add('absensi',{pegawai_id:pid,tanggal:s,tipe_absen:t,status:'hadir',catatan:'Diinput admin (Flexi Place)'});
  H.cm();toast('Flexi Place dicatat');await flexi()})};
 H.fxh=id=>run(async()=>{if(!await ask('Kembalikan tipe absen data ini menjadi WFO?'))return;await db.upd('absensi',id,{tipe_absen:'WFO'});H.cm();await flexi()});
