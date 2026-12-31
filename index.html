@@ -1086,11 +1086,13 @@ const hpPeg=(ms=[HP.m])=>urutPeg(S.peg.filter(p=>p.status_kepegawaian!='Outsourc
  .sort((a,b)=>(grpLembur(a)=='PNS'?0:1)-(grpLembur(b)=='PNS'?0:1));
 const hpMap=(ms=[HP.m])=>{const m=new Map();HD.filter(r=>ms.includes(r.tanggal.slice(0,7))).forEach(r=>m.set(r.pegawai_id+'|'+r.tanggal,r));return m};
 const hpCuti=(pid,s)=>HC.some(c=>c.pegawai_id==pid&&c.status=='disetujui'&&c.tgl_mulai<=s&&c.tgl_selesai>=s);
-const hpSel=(p,x,mp)=>{const r=mp.get(p.id+'|'+x.s);return r||(hpCuti(p.id,x.s)?{status:'cuti',dariCuti:1,catatan:'Cuti disetujui'}:null)};
+// Dinas tidak dihitung terlambat (atau alpa), tetapi tetap dihitung hadir
+const hpDinas=r=>r&&r.tipe_absen=='Dinas'&&(r.status=='terlambat'||r.status=='alpa')?{...r,status:'hadir',dl:!r.jam_masuk&&!r.jam_pulang}:r;
+const hpSel=(p,x,mp)=>{const r=hpDinas(mp.get(p.id+'|'+x.s));return r||(hpCuti(p.id,x.s)?{status:'cuti',dariCuti:1,catatan:'Cuti disetujui'}:null)};
 const hpHit=(p,mp,dd)=>{const o={rc:{},h:0,t:0,mt:0,f:0,lp:0,i:0,c:0,a:0,WFO:0,WFH:0,WFA:0,Dinas:0};
  // Hanya hari kerja yang dihitung (akhir pekan, libur nasional, dan cuti bersama dilewati)
  dd.forEach(x=>{if(x.off)return;const r=hpSel(p,x,mp);if(!r)return;
-  if(['hadir','terlambat','lupa_absen'].includes(r.status)){o.h++;if(r.status=='terlambat'){o.t++;const n=menitTelat(r),b=o.rc[x.s.slice(0,7)]??={m:0,tg:[]};o.mt+=n;b.m+=n;b.tg.push(+x.s.slice(8))}else if(r.status=='hadir'&&masukFlexi(r))o.f++;if(r.status=='lupa_absen'||(x.s<TODAY&&(!r.jam_masuk||!r.jam_pulang)&&!/^Diinput admin/.test(r.catatan||'')))o.lp++;if(o[r.tipe_absen]!==undefined)o[r.tipe_absen]++}
+  if(['hadir','terlambat','lupa_absen'].includes(r.status)){o.h++;if(r.status=='terlambat'){o.t++;const n=menitTelat(r),b=o.rc[x.s.slice(0,7)]??={m:0,tg:[]};o.mt+=n;b.m+=n;b.tg.push(+x.s.slice(8))}else if(r.status=='hadir'&&masukFlexi(r))o.f++;if(r.status=='lupa_absen'||(!r.dl&&x.s<TODAY&&(!r.jam_masuk||!r.jam_pulang)&&!/^Diinput admin/.test(r.catatan||'')))o.lp++;if(o[r.tipe_absen]!==undefined)o[r.tipe_absen]++}
   else if(r.status=='izin')o.i++;else if(r.status=='cuti')o.c++;else if(r.status=='alpa')o.a++});return o};
 const HPC=[['Hadir','h'],['Terlambat','t'],['Flexitime','f'],['Total terlambat','mt'],['Lupa absen','lp'],['Izin','i'],['Cuti','c'],['Alpa','a'],['WFO','WFO'],['WFH','WFH'],['WFA','WFA'],['Dinas','Dinas']];
 // Flexitime: datang setelah jam masuk tetapi masih dalam batas toleransi (tidak terlambat)
@@ -1151,7 +1153,7 @@ H.hpc=(pid,t)=>{const r=HD.find(x=>x.pegawai_id==pid&&x.tanggal==t),dc=!r&&hpCut
 H.hps=(e,pid,t)=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{
  const ci=f.get('ci')||null,co=f.get('co')||null,tp=f.get('tp')||null;let st=f.get('st');
  if(!st&&!ci&&!co)throw new Error('Isi jam masuk, jam pulang, atau pilih status');
- if(!st)st=lewatFlexi(ci)?'terlambat':'hadir';
+ if(!st)st=tp!='Dinas'&&lewatFlexi(ci)?'terlambat':'hadir';
  const c=f.get('cat').trim();
  await db.ups('absensi',[{pegawai_id:pid,tanggal:t,jam_masuk:ci,jam_pulang:co,status:st,tipe_absen:tp,catatan:'Diinput admin'+(c?'. '+c:'')}],'pegawai_id,tanggal');
  H.cm();toast('Kehadiran disimpan');await hadirPeg()})};
@@ -1445,8 +1447,8 @@ async function absAkum(){
  const rs=rows.filter(r=>(absMo=='all'||r.tanggal.startsWith(absMo))&&isWork(r.tanggal)),g={},P=['WFO','WFH','WFA','Dinas'];
  rs.forEach(r=>{const o=g[r.pegawai_id]??={h:0,t:0,p:0,WFO:0,WFH:0,WFA:0,Dinas:0,c:0,i:0,a:0};
   // Hanya hari kerja yang dihitung. Hadir: status hadir/terlambat, atau WFH/WFA/Dinas. % Hadir sampai hari ini.
-  const hadir=['hadir','terlambat','lupa_absen'].includes(r.status)||(['WFH','WFA','Dinas'].includes(r.tipe_absen)&&r.status!='cuti'&&r.status!='alpa');
-  if(hadir){r.status=='terlambat'?o.t++:o.h++;if(P.includes(r.tipe_absen))o[r.tipe_absen]++;if(r.tanggal<=TODAY)o.p++}else if(r.status=='cuti')o.c++;else if(r.status=='izin')o.i++;else if(r.status=='alpa')o.a++});
+  const hadir=['hadir','terlambat','lupa_absen'].includes(r.status)||(['WFH','WFA','Dinas'].includes(r.tipe_absen)&&r.status!='cuti'&&(r.status!='alpa'||r.tipe_absen=='Dinas'));
+  if(hadir){r.status=='terlambat'&&r.tipe_absen!='Dinas'?o.t++:o.h++;if(P.includes(r.tipe_absen))o[r.tipe_absen]++;if(r.tanggal<=TODAY)o.p++}else if(r.status=='cuti')o.c++;else if(r.status=='izin')o.i++;else if(r.status=='alpa')o.a++});
  const wd=absMo!='all'?wdays(absMo):0,ln=Object.entries(g).sort((a,b)=>pr(a[0])-pr(b[0]));
  $('#v').innerHTML=`${absTabs()}<div class='card'><div class='bar'><div><h3 style='margin:0'>Akumulasi kehadiran</h3><small>${adm?'Seluruh pegawai':esc(me.nama)}</small></div><select onchange='H.am(this.value)' style='width:auto;margin:0'><option value='all' ${absMo=='all'?'selected':''}>Semua bulan</option>${ms.map(m=>`<option value='${m}' ${m==absMo?'selected':''}>${BLN[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('')}</select></div><div class='tw'><table><thead><tr><th>Pegawai</th><th>Hadir</th><th>Terlambat</th><th>WFO</th><th>WFH</th><th>WFA</th><th>Dinas</th><th>Cuti</th><th>Izin</th><th>Alpa</th>${wd?'<th>% Hadir</th>':''}</tr></thead><tbody>${ln.map(([id,o])=>`<tr><td>${esc(pn(id))}</td><td>${o.h}</td><td>${o.t}</td><td>${o.WFO}</td><td>${o.WFH}</td><td>${o.WFA}</td><td>${o.Dinas}</td><td>${o.c}</td><td>${o.i}</td><td>${o.a}</td>${wd?`<td><b>${Math.min(100,o.p/wd*100).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})}%</b></td>`:''}</tr>`).join('')||'<tr><td colspan="11" class="em">Belum ada data</td></tr>'}</tbody></table></div></div>`;
 }
@@ -2195,7 +2197,7 @@ const umMap=ym=>{const mp={};UMOV=new Set();UMD.forEach(r=>{if(r.tanggal.startsW
 const umHit=(p,ym,hk)=>{
  const mm=umMap(ym),m=Object.keys(mm).filter(q=>q.startsWith(p.id+'|')).map(q=>({kode:mm[q]})),c=k=>m.filter(r=>r.kode==k).length,jp=String(S.set.jam_pulang||'16:00').slice(0,5);
  const ab=UMA.filter(a=>a.pegawai_id==p.id&&a.tanggal.startsWith(ym)),hd=ab.filter(a=>['hadir','terlambat','lupa_absen'].includes(a.status));
- const o={v:c('V'),cuti:c('CUTI'),izin:c('IZIN'),tk:c('TK'),tugas:c('DL')+c('DK'),telat:ab.filter(a=>a.status=='terlambat').length,
+ const o={v:c('V'),cuti:c('CUTI'),izin:c('IZIN'),tk:c('TK'),tugas:c('DL')+c('DK'),telat:ab.filter(a=>a.status=='terlambat'&&a.tipe_absen!='Dinas').length,
   pa:hd.filter(a=>a.jam_pulang&&a.jam_pulang.slice(0,5)<jp).length,
   lupa:hd.filter(a=>a.status=='lupa_absen'||(a.tanggal<TODAY&&(!a.jam_masuk||!a.jam_pulang)&&!/^Diinput admin/.test(a.catatan||''))).length,
   lembur:new Set(UML.filter(l=>l.pegawai_id==p.id&&l.tanggal.startsWith(ym)).map(l=>l.tanggal)).size,hk};
