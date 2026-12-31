@@ -1419,11 +1419,11 @@ const wdays=ym=>{let n=0;const e=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDa
 async function absAkum(){
  const adm=ed(),rows=await db.list('absensi',adm?{}:{pegawai_id:me.id}),ms=[...new Set(rows.map(r=>r.tanggal.slice(0,7)))].sort().reverse();
  if(absMo!='all'&&!ms.includes(absMo))absMo=ms[0]||'all';
- const rs=absMo=='all'?rows:rows.filter(r=>r.tanggal.startsWith(absMo)),g={},P=['WFO','WFH','WFA','Dinas'];
+ const rs=rows.filter(r=>(absMo=='all'||r.tanggal.startsWith(absMo))&&isWork(r.tanggal)),g={},P=['WFO','WFH','WFA','Dinas'];
  rs.forEach(r=>{const o=g[r.pegawai_id]??={h:0,t:0,p:0,WFO:0,WFH:0,WFA:0,Dinas:0,c:0,i:0,a:0};
-  // Hadir: status hadir/terlambat, atau WFH/WFA/Dinas. Terlambat tidak dihitung pada hari libur. % Hadir hanya hari kerja sampai hari ini.
-  const hadir=r.status=='hadir'||r.status=='terlambat'||(['WFH','WFA','Dinas'].includes(r.tipe_absen)&&r.status!='cuti'&&r.status!='alpa'),kerja=isWork(r.tanggal);
-  if(hadir){r.status=='terlambat'&&kerja?o.t++:o.h++;if(P.includes(r.tipe_absen))o[r.tipe_absen]++;if(kerja&&r.tanggal<=TODAY)o.p++}else if(r.status=='cuti')o.c++;else if(r.status=='izin')o.i++;else if(r.status=='alpa')o.a++});
+  // Hanya hari kerja yang dihitung. Hadir: status hadir/terlambat, atau WFH/WFA/Dinas. % Hadir sampai hari ini.
+  const hadir=r.status=='hadir'||r.status=='terlambat'||(['WFH','WFA','Dinas'].includes(r.tipe_absen)&&r.status!='cuti'&&r.status!='alpa');
+  if(hadir){r.status=='terlambat'?o.t++:o.h++;if(P.includes(r.tipe_absen))o[r.tipe_absen]++;if(r.tanggal<=TODAY)o.p++}else if(r.status=='cuti')o.c++;else if(r.status=='izin')o.i++;else if(r.status=='alpa')o.a++});
  const wd=absMo!='all'?wdays(absMo):0,ln=Object.entries(g).sort((a,b)=>pr(a[0])-pr(b[0]));
  $('#v').innerHTML=`${absTabs()}<div class='card'><div class='bar'><div><h3 style='margin:0'>Akumulasi kehadiran</h3><small>${adm?'Seluruh pegawai':esc(me.nama)}</small></div><select onchange='H.am(this.value)' style='width:auto;margin:0'><option value='all' ${absMo=='all'?'selected':''}>Semua bulan</option>${ms.map(m=>`<option value='${m}' ${m==absMo?'selected':''}>${BLN[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('')}</select></div><div class='tw'><table><thead><tr><th>Pegawai</th><th>Hadir</th><th>Terlambat</th><th>WFO</th><th>WFH</th><th>WFA</th><th>Dinas</th><th>Cuti</th><th>Izin</th><th>Alpa</th>${wd?'<th>% Hadir</th>':''}</tr></thead><tbody>${ln.map(([id,o])=>`<tr><td>${esc(pn(id))}</td><td>${o.h}</td><td>${o.t}</td><td>${o.WFO}</td><td>${o.WFH}</td><td>${o.WFA}</td><td>${o.Dinas}</td><td>${o.c}</td><td>${o.i}</td><td>${o.a}</td>${wd?`<td><b>${Math.min(100,o.p/wd*100).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})}%</b></td>`:''}</tr>`).join('')||'<tr><td colspan="11" class="em">Belum ada data</td></tr>'}</tbody></table></div></div>`;
 }
